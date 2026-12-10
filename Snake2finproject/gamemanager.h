@@ -17,9 +17,11 @@ private:
     // --- Game Objects ---
     std::vector<Entity*> allGameObjects;
 
+    bool occupied[16][16] = {};
+
     void end();
     void init();
-    void spawnFood();
+    bool spawnFood();
 public:
     GameManager();
     ~GameManager();

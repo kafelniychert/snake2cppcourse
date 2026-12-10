@@ -43,23 +43,26 @@ Constants::Direction handleInput() {
     return Constants::Direction::DOWN;
 }
 
-void GameManager::spawnFood() {
-
-    Math::Vec2<int> pos(GetRandomValue(0, 15), GetRandomValue(0, 15));
-    bool flag = false;
-    do {
-        flag = false;
-        for (Entity* object : allGameObjects) {
-            if (object->getGridPos() == pos) {
-                flag = true;
-                break;
+bool GameManager::spawnFood() {
+    std::vector<Math::Vec2<int>> freeCells;
+    for (int i = 0; i < Constants::GRID_ROWS; ++i) {
+        for (int j = 0; j < Constants::GRID_COLS; ++j) {
+            if (!occupied[i][j]) {
+                Math::Vec2<int> pos(i, j);
+                freeCells.push_back(pos);
             }
         }
-        pos.setX(GetRandomValue(0, Constants::GRID_COLS - 1));
-        pos.setY(GetRandomValue(0, Constants::GRID_ROWS - 1));
-    } while (flag);
+    }
 
-    allGameObjects.push_back(new Food(pos, foodTexture, 1));
+    if (!freeCells.empty()) {
+        Math::Vec2<int> pos = freeCells[GetRandomValue(0, freeCells.size() - 1)];
+        allGameObjects.push_back(new Food(pos, foodTexture, 1));
+        occupied[pos.getX()][pos.getY()] = true;
+        return true;
+    }
+    else {
+        return false;
+    }
 }
 
 void GameManager::init() {
