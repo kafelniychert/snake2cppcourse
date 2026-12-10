@@ -156,11 +156,14 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     <ClCompile Include="gameboard.cpp" />
     <ClCompile Include="gamemanager.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="object.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="constants.h" />
     <ClInclude Include="gameboard.h" />
     <ClInclude Include="gamemanager.h" />
+    <ClInclude Include="object.h" />
+    <ClInclude Include="vec2.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
