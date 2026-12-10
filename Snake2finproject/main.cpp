@@ -8,7 +8,6 @@ int main(void)
 {
     GameManager manager;
 
-    manager.init();
     manager.run();
 
     return 0;

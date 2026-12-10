@@ -20,6 +20,7 @@ namespace Constants {
     // ==========================================
     constexpr int TARGET_FPS = 60;
     constexpr float BASE_MOVE_DELAY = 0.30f; // Time in seconds between snake movements
+    constexpr float BASE_FOOD_DELAY = 3.0f; // Time in seconds between food spawns
 
     // ==========================================
     // File I/O Paths
@@ -33,14 +34,12 @@ namespace Constants {
     constexpr Color COLOR_BG_TILE_DARK = { 40, 40, 40, 255 };
     constexpr Color COLOR_SNAKE_HEAD = { 50, 205, 50, 255 };  // Lime Green
     constexpr Color COLOR_SNAKE_BODY = { 0, 150, 0, 255 };    // Darker Green
-    constexpr Color COLOR_FOOD = { 255, 50, 50, 255 };  // Red
-    constexpr Color COLOR_OBSTACLE = { 120, 120, 120, 255 };// Gray
 
-    constexpr const char* SNAKE_HEAD_T = "assets/snake_head.png";
-    constexpr const char* SNAKE_BODY_STR_T = "assets/snake_body_straight.png";
-    constexpr const char* SNAKE_BODY_CRV_T = "assets/snake_body_curved.png";
+    constexpr const char* SNAKE_HEAD_T = "resources/apple.png";
+    constexpr const char* SNAKE_BODY_STR_T = "resources/apple.png";
+    constexpr const char* SNAKE_BODY_CRV_T = "resources/apple.png";
 
-    constexpr const char* FOOD_T = "assets/apple.png";
+    constexpr const char* FOOD_T = "resources/apple.png";
 
 
     enum class Direction {

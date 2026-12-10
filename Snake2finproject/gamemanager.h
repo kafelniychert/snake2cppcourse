@@ -18,11 +18,12 @@ private:
     std::vector<Entity*> allGameObjects;
 
     void end();
+    void init();
+    void spawnFood();
 public:
     GameManager();
     ~GameManager();
     void run();
-    void init();
 };
 
 #endif

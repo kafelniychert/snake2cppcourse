@@ -3,7 +3,13 @@
 #include "gameboard.h"
 #include "constants.h"
 #include "vector"
+#include "vec2.h"
+#include <random>
 #include "entity.h"
+#include "food.h"
+#include <iostream>
+#include <filesystem>
+
 
 GameManager::GameManager() {
     headTexture = { 0 };
@@ -37,7 +43,27 @@ Constants::Direction handleInput() {
     return Constants::Direction::DOWN;
 }
 
+void GameManager::spawnFood() {
+
+    Math::Vec2<int> pos(GetRandomValue(0, 15), GetRandomValue(0, 15));
+    bool flag = false;
+    do {
+        flag = false;
+        for (Entity* object : allGameObjects) {
+            if (object->getGridPos() == pos) {
+                flag = true;
+                break;
+            }
+        }
+        pos.setX(GetRandomValue(0, Constants::GRID_COLS - 1));
+        pos.setY(GetRandomValue(0, Constants::GRID_ROWS - 1));
+    } while (flag);
+
+    allGameObjects.push_back(new Food(pos, foodTexture, 1));
+}
+
 void GameManager::init() {
+
     std::vector<Entity*> allGameObjects;
 
     headTexture = LoadTexture(Constants::SNAKE_HEAD_T);
@@ -53,7 +79,14 @@ void GameManager::run() {
     SetTargetFPS(Constants::TARGET_FPS);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
+    init();
+
     float moveTimer = 0;
+    float foodTimer = 0;
+
+    // test
+
+
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
@@ -61,19 +94,34 @@ void GameManager::run() {
         
         float deltaTime = GetFrameTime();
         moveTimer += deltaTime;
+        foodTimer += deltaTime;
 
         handleInput();
 
         if (moveTimer >= Constants::BASE_MOVE_DELAY) {
             moveTimer -= Constants::BASE_MOVE_DELAY;
+            //snake.move();
         }
+        if (foodTimer >= Constants::BASE_FOOD_DELAY) {
+            foodTimer -= Constants::BASE_FOOD_DELAY;
+            spawnFood();
+            for (Entity* object : allGameObjects) {
+                std::cout << object->getGridPos().getX() << ' ' << object->getGridPos().getY() << ' ';
+            }
+            std::cout << "\n";
+        }
+        
 
         // Draw
         //----------------------------------------------------------------------------------
         BeginDrawing();
 
-        GameBoard::draw();
         ClearBackground(RAYWHITE);
+        GameBoard::draw();
+        for (Entity* object : allGameObjects) {
+            object->draw();
+        }
+        
 
         EndDrawing();
         //----------------------------------------------------------------------------------

@@ -153,6 +153,7 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="food.cpp" />
     <ClCompile Include="gameboard.cpp" />
     <ClCompile Include="gamemanager.cpp" />
     <ClCompile Include="main.cpp" />
@@ -161,6 +162,7 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
   <ItemGroup>
     <ClInclude Include="constants.h" />
     <ClInclude Include="entity.h" />
+    <ClInclude Include="food.h" />
     <ClInclude Include="gameboard.h" />
     <ClInclude Include="gamemanager.h" />
     <ClInclude Include="object.h" />
