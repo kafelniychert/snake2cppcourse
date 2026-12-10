@@ -1,8 +1,7 @@
 #pragma once
 
-#include "raylib.h"
 
-// Using a namespace to prevent naming collisions with Raylib's Vector2
+
 namespace Math {
 
     template <typename T>
@@ -35,12 +34,6 @@ namespace Math {
         // Math Operations
         Vec2<T> operator+(const Vec2<T>& other) const {
             return Vec2<T>(x + other.x, y + other.y);
-        }
-
-        // Conversion to Raylib's Vector2 (Crucial for rendering!)
-        // This allows you to pass Vec2<int> directly into Raylib functions
-        operator Vec2() const {
-            return { static_cast<float>(x), static_cast<float>(y) };
         }
     };
 
