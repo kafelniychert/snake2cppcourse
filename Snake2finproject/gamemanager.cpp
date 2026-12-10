@@ -105,10 +105,11 @@ void GameManager::run() {
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
             foodTimer -= Constants::BASE_FOOD_DELAY;
             spawnFood();
-            for (Entity* object : allGameObjects) {
+
+            /*for (Entity* object : allGameObjects) {
                 std::cout << object->getGridPos().getX() << ' ' << object->getGridPos().getY() << ' ';
             }
-            std::cout << "\n";
+            std::cout << "\n";*/
         }
         
 
