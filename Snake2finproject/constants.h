@@ -6,10 +6,10 @@ namespace Constants {
     // ==========================================
     // Screen and Grid Dimensions
     // ==========================================
-    constexpr int SCREEN_WIDTH = 800;
-    constexpr int SCREEN_HEIGHT = 600;
+    constexpr int SCREEN_WIDTH = 1200;
+    constexpr int SCREEN_HEIGHT = 1200;
 
-    constexpr int CELL_SIZE = 40; // The pixel size of one 1x1 logical tile
+    constexpr int CELL_SIZE = 90; // The pixel size of one 1x1 logical tile
 
     // Automatically calculate grid boundaries based on screen size
     constexpr int GRID_COLS = SCREEN_WIDTH / CELL_SIZE;
