@@ -2,8 +2,23 @@
 #include "gamemanager.h"
 #include "gameboard.h"
 #include "constants.h"
+#include "vector"
+#include "entity.h"
 
-GameManager::GameManager() {}
+GameManager::GameManager() {
+    headTexture = { 0 };
+    bodyTextureStraight = { 0 };
+    bodyTextureCurved = { 0 };
+    foodTexture = { 0 };
+}
+GameManager::~GameManager() {
+
+    // 2. Delete all dynamically allocated Entity pointers
+    for (Entity* obj : allGameObjects) {
+        delete obj;
+    }
+    allGameObjects.clear();
+}
 
 Constants::Direction handleInput() {
     if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) {
@@ -20,6 +35,15 @@ Constants::Direction handleInput() {
     }
 
     return Constants::Direction::DOWN;
+}
+
+void GameManager::init() {
+    std::vector<Entity*> allGameObjects;
+
+    headTexture = LoadTexture(Constants::SNAKE_HEAD_T);
+    bodyTextureStraight = LoadTexture(Constants::SNAKE_BODY_STR_T);
+    bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
+    foodTexture = LoadTexture(Constants::FOOD_T);
 }
 
 void GameManager::run() {
@@ -56,7 +80,16 @@ void GameManager::run() {
     }
 
     // De-Initialization
+    end();
     //--------------------------------------------------------------------------------------
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
+}
+
+void GameManager::end() {
+    // 1. Unload Textures from GPU memory
+    UnloadTexture(headTexture);
+    UnloadTexture(bodyTextureStraight);
+    UnloadTexture(bodyTextureCurved);
+    UnloadTexture(foodTexture);
 }

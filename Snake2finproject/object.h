@@ -5,10 +5,9 @@
 class Object {
 public:
     Object();
-    static void draw();
+    
 private:
-    vec2 coords;
-
+    
 };
 
 #endif

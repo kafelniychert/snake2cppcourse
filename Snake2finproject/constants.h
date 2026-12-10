@@ -36,10 +36,18 @@ namespace Constants {
     constexpr Color COLOR_FOOD = { 255, 50, 50, 255 };  // Red
     constexpr Color COLOR_OBSTACLE = { 120, 120, 120, 255 };// Gray
 
+    constexpr const char* SNAKE_HEAD_T = "assets/snake_head.png";
+    constexpr const char* SNAKE_BODY_STR_T = "assets/snake_body_straight.png";
+    constexpr const char* SNAKE_BODY_CRV_T = "assets/snake_body_curved.png";
+
+    constexpr const char* FOOD_T = "assets/apple.png";
+
+
     enum class Direction {
         UP,
         DOWN,
         LEFT,
         RIGHT
     };
+
 }
