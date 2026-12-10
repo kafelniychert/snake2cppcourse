@@ -1,0 +1,45 @@
+#pragma once
+
+#include "raylib.h"
+
+namespace Constants {
+    // ==========================================
+    // Screen and Grid Dimensions
+    // ==========================================
+    constexpr int SCREEN_WIDTH = 800;
+    constexpr int SCREEN_HEIGHT = 600;
+
+    constexpr int CELL_SIZE = 40; // The pixel size of one 1x1 logical tile
+
+    // Automatically calculate grid boundaries based on screen size
+    constexpr int GRID_COLS = SCREEN_WIDTH / CELL_SIZE;
+    constexpr int GRID_ROWS = SCREEN_HEIGHT / CELL_SIZE;
+
+    // ==========================================
+    // Game Settings & Timings
+    // ==========================================
+    constexpr int TARGET_FPS = 60;
+    constexpr float BASE_MOVE_DELAY = 0.30f; // Time in seconds between snake movements
+
+    // ==========================================
+    // File I/O Paths
+    // ==========================================
+    constexpr const char* HIGH_SCORE_FILE = "data/highscores.txt";
+
+    // ==========================================
+    // Colors (Raylib Color Structs)
+    // ==========================================
+    constexpr Color COLOR_BG_TILE_LIGHT = { 20, 20, 20, 255 };
+    constexpr Color COLOR_BG_TILE_DARK = { 40, 40, 40, 255 };
+    constexpr Color COLOR_SNAKE_HEAD = { 50, 205, 50, 255 };  // Lime Green
+    constexpr Color COLOR_SNAKE_BODY = { 0, 150, 0, 255 };    // Darker Green
+    constexpr Color COLOR_FOOD = { 255, 50, 50, 255 };  // Red
+    constexpr Color COLOR_OBSTACLE = { 120, 120, 120, 255 };// Gray
+
+    enum class Direction {
+        UP,
+        DOWN,
+        LEFT,
+        RIGHT
+    };
+}
