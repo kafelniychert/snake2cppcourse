@@ -8,10 +8,7 @@
 
 class Object : public Entity {
 public:
-    Object();
-    
-protected:
-    Object(int x, int y, int size, Texture2D tex);
+    Object(int x, int y, Texture2D tex);
     virtual ~Object() = default;
 
     virtual int getPointValue() const = 0;
@@ -19,6 +16,10 @@ protected:
 
     bool getIsActive() const;
     void setActive(bool active);
+    
+protected:
+    bool isActive;
+    Texture2D texture;
 };
 
 #endif

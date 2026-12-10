@@ -7,7 +7,7 @@ protected:
     Math::Vec2<int> gridPos; // Shared by EVERYTHING
 
 public:
-    Entity(int x, int y, int size) : gridPos(x, y) {}
+    Entity(int x, int y) : gridPos(x, y) {}
 
     // Virtual Destructor (CRITICAL: Prevents memory leaks when deleting polymorphic objects)
     virtual ~Entity() {}
