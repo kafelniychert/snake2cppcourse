@@ -4,6 +4,7 @@
 #include "raylib.h"   
 #include <vector>     
 #include "Entity.h"   
+#include "Snake.h"   
 
 
 class GameManager {
@@ -18,6 +19,8 @@ private:
     std::vector<Entity*> allGameObjects;
 
     bool occupied[16][16] = {};
+    Snake snake;
+    int score;
 
     void end();
     void init();

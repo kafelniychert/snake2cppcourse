@@ -158,6 +158,9 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     <ClCompile Include="gamemanager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="object.cpp" />
+    <ClCompile Include="snake.cpp" />
+    <ClCompile Include="snakehead.cpp" />
+    <ClCompile Include="snakepart.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="constants.h" />
@@ -166,6 +169,9 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     <ClInclude Include="gameboard.h" />
     <ClInclude Include="gamemanager.h" />
     <ClInclude Include="object.h" />
+    <ClInclude Include="snake.h" />
+    <ClInclude Include="snakehead.h" />
+    <ClInclude Include="snakepart.h" />
     <ClInclude Include="vec2.h" />
   </ItemGroup>
   <ItemGroup>

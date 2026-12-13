@@ -11,11 +11,12 @@
 #include <filesystem>
 
 
-GameManager::GameManager() {
+GameManager::GameManager():snake(0, 0, { 0 }, { 0 }, { 0 }) {
     headTexture = { 0 };
     bodyTextureStraight = { 0 };
     bodyTextureCurved = { 0 };
     foodTexture = { 0 };
+    score = 0;
 }
 GameManager::~GameManager() {
 
@@ -26,21 +27,21 @@ GameManager::~GameManager() {
     allGameObjects.clear();
 }
 
-Constants::Direction handleInput() {
+std::optional<Constants::Direction> handleInput() {
     if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) {
-        
+        return Constants::Direction::LEFT;
     }
     if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) {
-        
+        return Constants::Direction::RIGHT;
     }
     if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) {
-
+        return Constants::Direction::UP;
     }
     if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) {
-
+        return Constants::Direction::DOWN;
     }
 
-    return Constants::Direction::DOWN;
+    return std::nullopt;
 }
 
 bool GameManager::spawnFood() {
@@ -73,6 +74,8 @@ void GameManager::init() {
     bodyTextureStraight = LoadTexture(Constants::SNAKE_BODY_STR_T);
     bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
     foodTexture = LoadTexture(Constants::FOOD_T);
+
+    snake = Snake(0, 0, headTexture, bodyTextureStraight, bodyTextureCurved);
 }
 
 void GameManager::run() {
@@ -99,11 +102,16 @@ void GameManager::run() {
         moveTimer += deltaTime;
         foodTimer += deltaTime;
 
-        handleInput();
+        std::optional<Constants::Direction> newDir = handleInput();
+        if (newDir.has_value()) {
+            std::cout << "input\n";
+            snake.turn(newDir.value());
+        }
 
         if (moveTimer >= Constants::BASE_MOVE_DELAY) {
             moveTimer -= Constants::BASE_MOVE_DELAY;
-            //snake.move();
+            snake.move();
+            std::cout << snake.getGridPos().getX() << ' ' << snake.getGridPos().getY() << "\n";
         }
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
             foodTimer -= Constants::BASE_FOOD_DELAY;
@@ -125,6 +133,8 @@ void GameManager::run() {
         for (Entity* object : allGameObjects) {
             object->draw();
         }
+        snake.draw();
+        DrawText("Score: " + score, Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
         
 
         EndDrawing();
