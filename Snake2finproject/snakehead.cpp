@@ -1,5 +1,6 @@
 #include "SnakeHead.h"
 #include "SnakePart.h"
+#include "iostream"
 #include "Constants.h"
 
 SnakeHead::SnakeHead(int x, int y, Texture2D tex, Constants::Direction dir)
@@ -23,7 +24,12 @@ void SnakeHead::draw() {
 
     // Draw the texture scaled to the cell size
     Rectangle source = { 0, 0, (float)tex.width, (float)tex.height };
-    Rectangle dest = { screenX, screenY, (float)Constants::CELL_SIZE, (float)Constants::CELL_SIZE };
+    Rectangle dest = {
+    screenX + Constants::CELL_SIZE / 2.0f,
+    screenY + Constants::CELL_SIZE / 2.0f,
+    (float)Constants::CELL_SIZE,
+    (float)Constants::CELL_SIZE
+    };
 
     float angle = 0;
     if (dir == Constants::Direction::LEFT) {
@@ -39,5 +45,8 @@ void SnakeHead::draw() {
         angle = 270;
     }
 
-    DrawTexturePro(tex, source, dest, { 0, 0 }, angle, WHITE);
+
+    DrawTexturePro(tex, source, dest, { dest.width / 2.0f,dest.height / 2.0f }, angle, WHITE);
+
+    std::cout << gridPos.getX() << ' ' << gridPos.getY() << "\n";
 }

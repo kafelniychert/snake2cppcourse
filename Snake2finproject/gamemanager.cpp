@@ -75,7 +75,8 @@ void GameManager::init() {
     bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
     foodTexture = LoadTexture(Constants::FOOD_T);
 
-    snake = Snake(0, 0, headTexture, bodyTextureStraight, bodyTextureCurved);
+    snake = Snake(1, 1, headTexture, bodyTextureStraight, bodyTextureCurved);
+    snake.turn(Constants::Direction::RIGHT);
 }
 
 void GameManager::run() {
@@ -111,7 +112,6 @@ void GameManager::run() {
         if (moveTimer >= Constants::BASE_MOVE_DELAY) {
             moveTimer -= Constants::BASE_MOVE_DELAY;
             snake.move();
-            std::cout << snake.getGridPos().getX() << ' ' << snake.getGridPos().getY() << "\n";
         }
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
             foodTimer -= Constants::BASE_FOOD_DELAY;

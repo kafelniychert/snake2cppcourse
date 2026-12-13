@@ -26,6 +26,7 @@ public:
 private:
     bool isAlive;
     Constants::Direction dir;
+    Constants::Direction lastMoveDir;
     SnakeHead head;
     Texture2D texHead;
     Texture2D texBodyS;

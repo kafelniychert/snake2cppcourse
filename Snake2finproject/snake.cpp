@@ -5,11 +5,13 @@
 Snake::Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC)
     : Entity(x, y), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(x, y, texHead, Constants::Direction::RIGHT) {
     dir = Constants::Direction::RIGHT;
+    lastMoveDir = Constants::Direction::RIGHT;
 }
 
 Snake::Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC)
     : Entity(pos), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(pos, texHead, Constants::Direction::RIGHT) {
     dir = Constants::Direction::RIGHT;
+    lastMoveDir = Constants::Direction::RIGHT;
 }
 
 
@@ -40,35 +42,48 @@ void Snake::move() {
         moveBy.setY(0);
     }
     head.setGridPos(head.getGridPos() + moveBy);
-
-    head.setGridPos(Math::Vec2<int> (head.getGridPos().getX()%Constants::GRID_COLS, 
-        head.getGridPos().getY() % Constants::GRID_ROWS));
+    //gridPos=Math::Vec2(head.getGridPos() + moveBy);
+    
+    if (head.getGridPos().getX() > Constants::GRID_COLS-1) {
+        head.setGridPos(Math::Vec2<int>(0, head.getGridPos().getY()));
+    }
+    if (head.getGridPos().getX() < 0) {
+        head.setGridPos(Math::Vec2<int>(Constants::GRID_COLS - 1, head.getGridPos().getY()));
+    }
+    if (head.getGridPos().getY() > Constants::GRID_ROWS - 1) {
+        head.setGridPos(Math::Vec2<int>(head.getGridPos().getX(), 0));
+    }
+    if (head.getGridPos().getY() < 0) {
+        head.setGridPos(Math::Vec2<int>(head.getGridPos().getX(), Constants::GRID_ROWS - 1));
+    }
+    lastMoveDir = dir;
+    head.setDir(dir);
 }
 
 void Snake::turn(Constants::Direction newDir) {
-    if (newDir != dir) {
+    if (newDir != dir && newDir != lastMoveDir) {
         if (newDir == Constants::Direction::UP) {
-            if (dir != Constants::Direction::DOWN) {
+            if (lastMoveDir != Constants::Direction::DOWN) {
                 dir = newDir;
-                head.setDir(dir);
+                //head.setDir(dir);
             }
         }
         if (newDir == Constants::Direction::RIGHT) {
-            if (dir != Constants::Direction::LEFT) {
+            if (lastMoveDir != Constants::Direction::LEFT) {
                 dir = newDir;
-                head.setDir(dir);
+                //head.setDir(dir);
             }
         }
         if (newDir == Constants::Direction::DOWN) {
-            if (dir != Constants::Direction::UP) {
+            if (lastMoveDir != Constants::Direction::UP) {
                 dir = newDir;
-                head.setDir(dir);
+                //head.setDir(dir);
             }
         }
         if (newDir == Constants::Direction::LEFT) {
-            if (dir != Constants::Direction::RIGHT) {
+            if (lastMoveDir != Constants::Direction::RIGHT) {
                 dir = newDir;
-                head.setDir(dir);
+                //head.setDir(dir);
             }
         }
     }
