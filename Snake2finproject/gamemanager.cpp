@@ -134,7 +134,7 @@ void GameManager::run() {
             object->draw();
         }
         snake.draw();
-        DrawText("Score: " + score, Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
+        DrawText(TextFormat("Score: %d", score), Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
         
 
         EndDrawing();
