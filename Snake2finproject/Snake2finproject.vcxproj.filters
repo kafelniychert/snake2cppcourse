@@ -71,6 +71,12 @@
     <ClInclude Include="snakehead.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
+    <ClInclude Include="linkedlist.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="node.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\apple.png">

@@ -168,6 +168,8 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     <ClInclude Include="food.h" />
     <ClInclude Include="gameboard.h" />
     <ClInclude Include="gamemanager.h" />
+    <ClInclude Include="linkedlist.h" />
+    <ClInclude Include="node.h" />
     <ClInclude Include="object.h" />
     <ClInclude Include="snake.h" />
     <ClInclude Include="snakehead.h" />
