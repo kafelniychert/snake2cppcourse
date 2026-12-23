@@ -111,6 +111,7 @@ void GameManager::run() {
 
         if (moveTimer >= Constants::BASE_MOVE_DELAY) {
             moveTimer -= Constants::BASE_MOVE_DELAY;
+
             snake.move();
         }
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
