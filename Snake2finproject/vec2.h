@@ -47,3 +47,4 @@ namespace Math {
     };
 
 } // namespace Math
+//Vec2<int> a(1, 2)

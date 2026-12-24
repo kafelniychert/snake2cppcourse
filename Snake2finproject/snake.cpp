@@ -3,23 +3,28 @@
 #include "Constants.h"
 
 Snake::Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC)
-    : Entity(x, y), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(x, y, texHead, Constants::Direction::RIGHT) {
+    : Entity(x, y), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(x, y, texHead, Constants::Direction::RIGHT), isAlive(true) {
     dir = Constants::Direction::RIGHT;
     lastMoveDir = Constants::Direction::RIGHT;
 }
 
 Snake::Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC)
-    : Entity(pos), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(pos, texHead, Constants::Direction::RIGHT) {
+    : Entity(pos), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(pos, texHead, Constants::Direction::RIGHT), isAlive(true) {
     dir = Constants::Direction::RIGHT;
     lastMoveDir = Constants::Direction::RIGHT;
 }
 
 
 void Snake::draw() {
+    if (!isAlive) return;
     head.draw();
 }
 
 void Snake::update() {
+
+}
+
+void Snake::grow() {
 
 }
 
@@ -43,7 +48,7 @@ void Snake::move() {
     }
     head.setGridPos(head.getGridPos() + moveBy);
     //gridPos=Math::Vec2(head.getGridPos() + moveBy);
-    
+    // if(head.getGridPos().getX() == 
     if (head.getGridPos().getX() > Constants::GRID_COLS-1) {
         head.setGridPos(Math::Vec2<int>(0, head.getGridPos().getY()));
     }
@@ -58,6 +63,8 @@ void Snake::move() {
     }
     lastMoveDir = dir;
     head.setDir(dir);
+
+    gridPos = head.getGridPos();
 }
 
 void Snake::turn(Constants::Direction newDir) {

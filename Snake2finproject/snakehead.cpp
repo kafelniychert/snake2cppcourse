@@ -4,10 +4,10 @@
 #include "Constants.h"
 
 SnakeHead::SnakeHead(int x, int y, Texture2D tex, Constants::Direction dir)
-    : SnakePart(x, y, tex), dir(dir) {}
+    : SnakePart(x, y, tex, dir) {}
 
 SnakeHead::SnakeHead(Math::Vec2<int> pos, Texture2D tex, Constants::Direction dir)
-    : SnakePart(pos, tex), dir(dir) {}
+    : SnakePart(pos, tex, dir) {}
 
 void SnakeHead::update() {
     // Optional: Add a simple bobbing animation or timer here later
@@ -42,11 +42,11 @@ void SnakeHead::draw() {
         angle = 180;
     }
     if (dir == Constants::Direction::DOWN) {
-        angle = 270;
+        angle = -90;
     }
 
 
     DrawTexturePro(tex, source, dest, { dest.width / 2.0f,dest.height / 2.0f }, angle, WHITE);
 
-    std::cout << gridPos.getX() << ' ' << gridPos.getY() << "\n";
+    //std::cout << gridPos.getX() << ' ' << gridPos.getY() << "\n";
 }

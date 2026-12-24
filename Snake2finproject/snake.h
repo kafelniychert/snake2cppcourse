@@ -22,14 +22,14 @@ public:
     void update() override;
     void move();
     void turn(Constants::Direction newDir);
-    void eat();
+    void grow();
 
 private:
     bool isAlive;
     Constants::Direction dir;
     Constants::Direction lastMoveDir;
     SnakeHead head;
-    Math::LinkedList<SnakeBody> body;
+    // Math::LinkedList<SnakeBody> body;  // Enable once SnakeBody is implemented.
     Texture2D texHead;
     Texture2D texBodyS;
     Texture2D texBodyC;

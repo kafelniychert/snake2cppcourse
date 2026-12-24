@@ -3,6 +3,8 @@
 #include "gameboard.h"
 #include "constants.h"
 #include "vector"
+#include "algorithm"
+
 #include "vec2.h"
 #include <random>
 #include "entity.h"
@@ -76,9 +78,27 @@ void GameManager::init() {
     foodTexture = LoadTexture(Constants::FOOD_T);
 
     snake = Snake(1, 1, headTexture, bodyTextureStraight, bodyTextureCurved);
-    snake.turn(Constants::Direction::RIGHT);
+    //snake.turn(Constants::Direction::RIGHT);
 }
 
+
+
+
+
+void GameManager::eat() {
+    for (int i = 0; i < allGameObjects.size(); ++i) {
+        std::cout << "object\n";
+        if (allGameObjects.at(i)->getGridPos() == snake.getGridPos()){
+            score += static_cast<Food*>(allGameObjects.at(i))->getPointValue();
+            delete allGameObjects.at(i);
+            allGameObjects.erase(allGameObjects.begin() + i);
+            std::cout << "delete\n";
+            snake.grow();
+       }
+    }
+
+    return;
+}
 void GameManager::run() {
 
     InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, "Snake 2");
@@ -94,6 +114,7 @@ void GameManager::run() {
     // test
 
 
+
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
@@ -105,7 +126,7 @@ void GameManager::run() {
 
         std::optional<Constants::Direction> newDir = handleInput();
         if (newDir.has_value()) {
-            std::cout << "input\n";
+            //std::cout << "input\n";
             snake.turn(newDir.value());
         }
 
@@ -113,6 +134,7 @@ void GameManager::run() {
             moveTimer -= Constants::BASE_MOVE_DELAY;
 
             snake.move();
+            eat();
         }
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
             foodTimer -= Constants::BASE_FOOD_DELAY;
@@ -122,6 +144,7 @@ void GameManager::run() {
                 std::cout << object->getGridPos().getX() << ' ' << object->getGridPos().getY() << ' ';
             }
             std::cout << "\n";*/
+            //allGameObjects[3];
         }
         
 

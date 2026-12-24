@@ -25,6 +25,7 @@ private:
     void end();
     void init();
     bool spawnFood();
+    void eat();
 public:
     GameManager();
     ~GameManager();

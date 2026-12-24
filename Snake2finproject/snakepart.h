@@ -11,14 +11,17 @@
 
 class SnakePart : public Entity {
 public:
-    SnakePart(int x, int y, Texture2D tex);
-    SnakePart(Math::Vec2<int> pos, Texture2D tex);
+    SnakePart(int x, int y, Texture2D tex, Constants::Direction dir);
+    SnakePart(Math::Vec2<int> pos, Texture2D tex, Constants::Direction dir);
     ~SnakePart() = default;
 
     void setGridPos(Math::Vec2<int> pos);
+    void setDir(Constants::Direction newDir) { dir = newDir; }
+    Constants::Direction getDir() const { return dir; }
 
 protected:
     Texture2D tex;
+    Constants::Direction dir;
 };
 
 #endif

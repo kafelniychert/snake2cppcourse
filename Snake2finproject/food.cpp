@@ -3,7 +3,7 @@
 
 Food::Food(int x, int y, Texture2D tex, int points)
     : Object(x, y, tex), pointValue(points) {}
-
+// Food a(3, 5, apple);
 Food::Food(Math::Vec2<int> pos, Texture2D tex, int points)
     : Object(pos, tex), pointValue(points) {}
 
