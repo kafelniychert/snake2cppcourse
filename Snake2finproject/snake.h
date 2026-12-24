@@ -6,6 +6,8 @@
 #include "vec2.h"
 #include "constants.h"
 #include "snakehead.h"
+#include "snakebody.h"
+#include "linkedlist.h"
 
 
 
@@ -33,6 +35,7 @@ private:
     Texture2D texHead;
     Texture2D texBodyS;
     Texture2D texBodyC;
+    Math::LinkedList<SnakeBody> body;
 };
 
 #endif
