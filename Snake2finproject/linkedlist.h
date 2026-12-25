@@ -42,6 +42,14 @@ namespace Math {
             return tail;
         }
 
+        /*T* begin() const {
+            return head->getValue();
+        }
+
+        T* end() const {
+            return tail->getValue();
+        }*/
+
         Node<T>* next() {
             if (current != nullptr &&
                 current->getNext() != nullptr) {

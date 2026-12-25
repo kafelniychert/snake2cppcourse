@@ -6,6 +6,9 @@ Snake::Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texB
     : Entity(x, y), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(x, y, texHead, Constants::Direction::RIGHT), isAlive(true) {
     dir = Constants::Direction::RIGHT;
     lastMoveDir = Constants::Direction::RIGHT;
+    body.push(SnakeBody(Constants::GRID_COLS / 2-2, Constants::GRID_ROWS / 2, texBodyS, dir));
+    body.push(SnakeBody(Constants::GRID_COLS / 2 -  3, Constants::GRID_ROWS / 2, texBodyS, dir));
+    body.push(SnakeBody(Constants::GRID_COLS / 2  - 4, Constants::GRID_ROWS / 2, texBodyS, dir));
 }
 
 Snake::Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC)
@@ -17,6 +20,9 @@ Snake::Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture
 
 void Snake::draw() {
     if (!isAlive) return;
+    for (int i = 0; i < body.size(); ++i) {
+        body.get(i)->getValue().draw();
+    }
     head.draw();
 }
 
@@ -25,10 +31,38 @@ void Snake::update() {
 }
 
 void Snake::grow() {
-
+    if (body.size() <= 0) return;
+    Math::Vec2<int> offset(0, 0);
+    if (body.getLast()->getValue().getDir() == Constants::Direction::UP) {
+        offset.setX(0);
+        offset.setY(1);
+    }
+    if (body.getLast()->getValue().getDir() == Constants::Direction::RIGHT) {
+        offset.setX(-1);
+        offset.setY(0);
+    }
+    if (body.getLast()->getValue().getDir() == Constants::Direction::DOWN) {
+        offset.setX(0);
+        offset.setY(-1);
+    }
+    if (body.getLast()->getValue().getDir() == Constants::Direction::LEFT) {
+        offset.setX(1);
+        offset.setY(0);
+    }
+    SnakeBody tmp = body.getFirst()->getValue();
+    tmp.setGridPos(tmp.getGridPos() + offset);
+    body.push(tmp);
 }
 
 void Snake::move() {
+
+    for (int i = body.size() - 1; i > 0; --i) {
+        body.get(i)->setValue(body.get(i - 1)->getValue());
+    }
+    SnakeBody tmp = body.getFirst()->getValue();
+    tmp.setGridPos(head.getGridPos());
+    body.getFirst()->setValue(tmp);
+
     Math::Vec2<int> moveBy(0, 0);
     if (dir == Constants::Direction::UP) {
         moveBy.setX(0);

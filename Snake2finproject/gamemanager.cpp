@@ -80,7 +80,7 @@ void GameManager::init() {
     //snake.turn(Constants::Direction::RIGHT);
     
     snake = std::make_unique<Snake>(
-        1, 1,
+        Constants::GRID_COLS/2-1, Constants::GRID_ROWS/2,
         headTexture,
         bodyTextureStraight,
         bodyTextureCurved

@@ -36,6 +36,10 @@ namespace Math {
             return Vec2<T>(x + other.x, y + other.y);
         }
 
+        Vec2<T> operator-(const Vec2<T>& other) const {
+            return Vec2<T>(x - other.x, y - other.y);
+        }
+
         // Assignment Operator
         Vec2<T>& operator=(const Vec2<T>& other) {
             if (this != &other) { // Check for self-assignment (e.g., a = a)
