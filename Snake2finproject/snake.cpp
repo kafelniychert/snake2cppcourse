@@ -61,6 +61,7 @@ void Snake::move() {
     }
     SnakeBody tmp = body.getFirst()->getValue();
     tmp.setGridPos(head.getGridPos());
+    tmp.setDir(lastMoveDir);
     body.getFirst()->setValue(tmp);
 
     Math::Vec2<int> moveBy(0, 0);
