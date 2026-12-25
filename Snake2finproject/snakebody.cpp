@@ -12,6 +12,9 @@ SnakeBody::SnakeBody(Math::Vec2<int> pos, Texture2D tex, Constants::Direction di
 
 void SnakeBody::draw() {
 
+    //TODO: 
+    //Add curved option of texture, add variable(?) to switch between states and add logic (prolly into snake.cpp) to change the texture type dependoing on neighbor pos
+
     //DrawRectangle(gridPos.getX() * Constants::CELL_SIZE, gridPos.getY() * Constants::CELL_SIZE, Constants::CELL_SIZE, Constants::CELL_SIZE, RED);
 
 

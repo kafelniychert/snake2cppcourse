@@ -31,6 +31,10 @@ void Snake::update() {
 }
 
 void Snake::grow() {
+
+    //TODO:
+    // make it appear with dir of the previous pos of tail not current pos of tail
+
     if (body.size() <= 0) return;
     Math::Vec2<int> offset(0, 0);
     if (body.getLast()->getValue().getDir() == Constants::Direction::UP) {
