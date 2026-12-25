@@ -11,9 +11,10 @@
 #include "food.h"
 #include <iostream>
 #include <filesystem>
+#include <memory>
 
 
-GameManager::GameManager():snake(0, 0, { 0 }, { 0 }, { 0 }) {
+GameManager::GameManager() {
     headTexture = { 0 };
     bodyTextureStraight = { 0 };
     bodyTextureCurved = { 0 };
@@ -76,9 +77,14 @@ void GameManager::init() {
     bodyTextureStraight = LoadTexture(Constants::SNAKE_BODY_STR_T);
     bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
     foodTexture = LoadTexture(Constants::FOOD_T);
-
-    snake = Snake(1, 1, headTexture, bodyTextureStraight, bodyTextureCurved);
     //snake.turn(Constants::Direction::RIGHT);
+    
+    snake = std::make_unique<Snake>(
+        1, 1,
+        headTexture,
+        bodyTextureStraight,
+        bodyTextureCurved
+    );
 }
 
 
@@ -88,12 +94,12 @@ void GameManager::init() {
 void GameManager::eat() {
     for (int i = 0; i < allGameObjects.size(); ++i) {
         std::cout << "object\n";
-        if (allGameObjects.at(i)->getGridPos() == snake.getGridPos()){
+        if (allGameObjects.at(i)->getGridPos() == snake->getGridPos()){
             score += static_cast<Food*>(allGameObjects.at(i))->getPointValue();
             delete allGameObjects.at(i);
             allGameObjects.erase(allGameObjects.begin() + i);
             std::cout << "delete\n";
-            snake.grow();
+            snake->grow();
        }
     }
 
@@ -127,13 +133,13 @@ void GameManager::run() {
         std::optional<Constants::Direction> newDir = handleInput();
         if (newDir.has_value()) {
             //std::cout << "input\n";
-            snake.turn(newDir.value());
+            snake->turn(newDir.value());
         }
 
         if (moveTimer >= Constants::BASE_MOVE_DELAY) {
             moveTimer -= Constants::BASE_MOVE_DELAY;
 
-            snake.move();
+            snake->move();
             eat();
         }
         if (foodTimer >= Constants::BASE_FOOD_DELAY) {
@@ -157,7 +163,7 @@ void GameManager::run() {
         for (Entity* object : allGameObjects) {
             object->draw();
         }
-        snake.draw();
+        snake->draw();
         DrawText(TextFormat("Score: %d", score), Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
         
 

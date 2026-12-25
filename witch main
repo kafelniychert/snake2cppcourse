@@ -1,0 +1,20 @@
+* [33mf968b4f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m snakebody
+* [33md3e973e[m added eating logic
+* [33mba134f4[m xuyirkul
+* [33mf86edab[m laid basis for LinkedList cuz mr Tigolan is scared of it (continuation)
+* [33m3d76fb6[m laid basis for LinkedList cuz mr Tigolan is scared of it
+* [33mc66f112[m fixed score not showing bug
+* [33ma510fc8[m fixed bugs
+* [33mc48e9ef[m added head and some controls for movement. Added lots of bugs.
+* [33m25becf5[m reset apple timer
+* [33mfb629ba[m optimized the random apple spawn algoritm from like O(n * infinity) to O(n)
+* [33m0535715[m commented out test output
+* [33m58ae2ec[m added food (apples), added their random spawn on the field (with checking for existing things on the coords)
+* [33m4768ae5[m slight main change
+* [33m8d0e9a6[m test
+* [33m24ed012[m working on objects (apples and shi)
+* [33m0d4ff69[m more git test
+* [33mcf920c8[m git test
+* [33mbf1df04[m minor tweaks to vec2
+* [33m2b8abcc[m created the vec2 template for future use
+* [33m37b6518[m created the gameboard rendering. Laid basis for controls of the snake within the main loop

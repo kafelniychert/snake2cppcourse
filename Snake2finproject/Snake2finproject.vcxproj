@@ -153,15 +153,7 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="food.cpp" />
-    <ClCompile Include="gameboard.cpp" />
-    <ClCompile Include="gamemanager.cpp" />
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="object.cpp" />
-    <ClCompile Include="snake.cpp" />
-    <ClCompile Include="snakebody.cpp" />
-    <ClCompile Include="snakehead.cpp" />
-    <ClCompile Include="snakepart.cpp" />
+    <Image Include="resources\apple.png" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="constants.h" />
@@ -179,7 +171,15 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
     <ClInclude Include="vec2.h" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="resources\apple.png" />
+    <ClCompile Include="food.cpp" />
+    <ClCompile Include="gameboard.cpp" />
+    <ClCompile Include="gamemanager.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="object.cpp" />
+    <ClCompile Include="snake.cpp" />
+    <ClCompile Include="snakebody.cpp" />
+    <ClCompile Include="snakehead.cpp" />
+    <ClCompile Include="snakepart.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
