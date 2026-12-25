@@ -49,7 +49,7 @@ void Snake::grow() {
         offset.setX(1);
         offset.setY(0);
     }
-    SnakeBody tmp = body.getFirst()->getValue();
+    SnakeBody tmp = body.getLast()->getValue();
     tmp.setGridPos(tmp.getGridPos() + offset);
     body.push(tmp);
 }
