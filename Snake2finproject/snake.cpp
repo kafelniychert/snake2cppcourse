@@ -6,6 +6,7 @@ Snake::Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texB
     : Entity(x, y), texHead(texHead), texBodyS(texBodyS), texBodyC(texBodyC), head(x, y, texHead, Constants::Direction::RIGHT), isAlive(true) {
     dir = Constants::Direction::RIGHT;
     lastMoveDir = Constants::Direction::RIGHT;
+    tailSpawnDir = Constants::Direction::RIGHT;
     body.push(SnakeBody(Constants::GRID_COLS / 2-2, Constants::GRID_ROWS / 2, texBodyS, dir));
     body.push(SnakeBody(Constants::GRID_COLS / 2 -  3, Constants::GRID_ROWS / 2, texBodyS, dir));
     body.push(SnakeBody(Constants::GRID_COLS / 2  - 4, Constants::GRID_ROWS / 2, texBodyS, dir));
@@ -37,19 +38,19 @@ void Snake::grow() {
 
     if (body.size() <= 0) return;
     Math::Vec2<int> offset(0, 0);
-    if (body.getLast()->getValue().getDir() == Constants::Direction::UP) {
+    if (tailSpawnDir == Constants::Direction::UP) {
         offset.setX(0);
         offset.setY(1);
     }
-    if (body.getLast()->getValue().getDir() == Constants::Direction::RIGHT) {
+    if (tailSpawnDir == Constants::Direction::RIGHT) {
         offset.setX(-1);
         offset.setY(0);
     }
-    if (body.getLast()->getValue().getDir() == Constants::Direction::DOWN) {
+    if (tailSpawnDir == Constants::Direction::DOWN) {
         offset.setX(0);
         offset.setY(-1);
     }
-    if (body.getLast()->getValue().getDir() == Constants::Direction::LEFT) {
+    if (tailSpawnDir == Constants::Direction::LEFT) {
         offset.setX(1);
         offset.setY(0);
     }
