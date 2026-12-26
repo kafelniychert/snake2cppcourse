@@ -39,7 +39,7 @@ void SnakeHead::draw() {
         angle = 90;
     }
     if (dir == Constants::Direction::RIGHT) {
-        // Mirror the left-facing artwork so the face stays upright.
+        // Mirror the left-facing """artwork""" so the face stays upright.
         source.width = -source.width;
     }
     if (dir == Constants::Direction::DOWN) {

@@ -66,7 +66,7 @@ bool GameManager::spawnFood() {
     std::vector<Math::Vec2<int>> freeCells;
     for (int i = 0; i < Constants::GRID_ROWS; ++i) {
         for (int j = 0; j < Constants::GRID_COLS; ++j) {
-            if (!occupied[i][j]) {
+            if (!occupied[i][j] && !snake->check4Snake(Math::Vec2<int>(i, j))) {
                 Math::Vec2<int> pos(i, j);
                 freeCells.push_back(pos);
             }
@@ -100,15 +100,12 @@ void GameManager::init() {
     );
 }
 
-
-
-
-
 void GameManager::eat() {
     for (int i = 0; i < allGameObjects.size(); ++i) {
         std::cout << "object\n";
         if (allGameObjects.at(i)->getGridPos() == snake->getGridPos()){
             score += static_cast<Food*>(allGameObjects.at(i))->getPointValue();
+            occupied[allGameObjects.at(i)->getGridPos().getX()][allGameObjects.at(i)->getGridPos().getY()] = false;
             delete allGameObjects.at(i);
             allGameObjects.erase(allGameObjects.begin() + i);
             std::cout << "delete\n";
@@ -149,9 +146,14 @@ void GameManager::run() {
             snake->turn(newDir.value());
         }
 
-        if (moveTimer >= Constants::BASE_MOVE_DELAY) {
-            moveTimer -= Constants::BASE_MOVE_DELAY;
+        float moveDelay = Constants::BASE_MOVE_DELAY -
+            (Constants::BASE_MOVE_DELAY - Constants::MIN_MOVE_DELAY) *
+            (static_cast<float>(score) / Constants::WIN_POINTS);
 
+        moveDelay = std::max(Constants::MIN_MOVE_DELAY, moveDelay);
+
+        if (moveTimer >= moveDelay) {
+            moveTimer -= moveDelay;
             snake->move();
             eat();
         }

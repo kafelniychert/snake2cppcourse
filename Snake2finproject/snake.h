@@ -26,6 +26,7 @@ public:
     void turn(Constants::Direction newDir);
     void grow();
     void updateTextures();
+    bool check4Snake(Math::Vec2<int> pos);
 
 private:
     bool isAlive;

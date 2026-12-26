@@ -90,6 +90,20 @@ void Snake::updateTextures() {
     }
 }
 
+bool Snake::check4Snake(Math::Vec2<int> pos) {
+    if (head.getGridPos() == pos) {
+        return true;
+    }
+
+    for (int i = 0; i < body.size(); ++i) {
+        if (body.get(i)->getValue().getGridPos() == pos) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void Snake::move() {
     tailSpawnDir = body.getLast()->getValue().getDir();
     for (auto* node = body.getLast(); node->getPrevious(); node = node->getPrevious()) {
