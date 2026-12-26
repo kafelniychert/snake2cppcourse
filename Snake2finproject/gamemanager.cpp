@@ -157,7 +157,7 @@ void GameManager::run() {
             snake->move();
             eat();
         }
-        if (foodTimer >= Constants::BASE_FOOD_DELAY) {
+        if (foodTimer >= Constants::BASE_FOOD_DELAY && snake->getIsAlive()) {
             foodTimer -= Constants::BASE_FOOD_DELAY;
             spawnFood();
 

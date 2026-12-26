@@ -44,7 +44,7 @@ Snake::Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture
 }
 
 void Snake::draw() {
-    if (!isAlive) return;
+    //if (!isAlive) return;
     for (auto* node = body.getFirst(); node; node = node->getNext()) {
         node->getValue().draw();
     }
@@ -104,7 +104,20 @@ bool Snake::check4Snake(Math::Vec2<int> pos) {
     return false;
 }
 
+bool Snake::check4SnakeSelf(Math::Vec2<int> pos) {
+
+    for (int i = 0; i < body.size(); ++i) {
+        if (body.get(i)->getValue().getGridPos() == pos) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void Snake::move() {
+    if (!isAlive) return;
+
     tailSpawnDir = body.getLast()->getValue().getDir();
     for (auto* node = body.getLast(); node->getPrevious(); node = node->getPrevious()) {
         node->setValue(node->getPrevious()->getValue());
@@ -120,6 +133,11 @@ void Snake::move() {
     head.setDir(dir);
     gridPos = head.getGridPos();
     updateTextures();
+
+    if (check4SnakeSelf(head.getGridPos())) {
+        isAlive = false;
+        return;
+    }
 }
 
 void Snake::turn(Constants::Direction newDir) {

@@ -17,7 +17,7 @@ public:
     Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC, Texture2D texBodyT);
     ~Snake() = default;
 
-    bool getIsAlive() const;
+    bool getIsAlive() const { return isAlive; };
     void setAlive(bool active);
 
     void draw() override;
@@ -27,6 +27,7 @@ public:
     void grow();
     void updateTextures();
     bool check4Snake(Math::Vec2<int> pos);
+    bool check4SnakeSelf(Math::Vec2<int> pos);
 
 private:
     bool isAlive;
