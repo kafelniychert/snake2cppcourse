@@ -19,7 +19,7 @@ namespace Constants {
     // Game Settings & Timings
     // ==========================================
     constexpr int TARGET_FPS = 60;
-    constexpr float BASE_MOVE_DELAY = 0.5f; // Time in seconds between snake movements
+    constexpr float BASE_MOVE_DELAY = 0.2f; // Time in seconds between snake movements
     constexpr float BASE_FOOD_DELAY = 3.0f; // Time in seconds between food spawns
 
     // ==========================================

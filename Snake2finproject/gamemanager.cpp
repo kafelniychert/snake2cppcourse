@@ -12,12 +12,28 @@
 #include <iostream>
 #include <filesystem>
 #include <memory>
+#include <optional>
 
+namespace {
+    Texture2D loadTileTexture(const char* path) {
+        Image image = LoadImage(path);
+        if (!IsImageValid(image)) return {};
+
+        // Downsample the HD art once so the thin lightning lines survive at game size.
+        if (image.width > Constants::CELL_SIZE || image.height > Constants::CELL_SIZE) {
+            ImageResize(&image, Constants::CELL_SIZE, Constants::CELL_SIZE);
+        }
+        Texture2D texture = LoadTextureFromImage(image);
+        UnloadImage(image);
+        return texture;
+    }
+}
 
 GameManager::GameManager() {
     headTexture = { 0 };
     bodyTextureStraight = { 0 };
     bodyTextureCurved = { 0 };
+    bodyTextureTail = { 0 };
     foodTexture = { 0 };
     score = 0;
 }
@@ -70,15 +86,11 @@ bool GameManager::spawnFood() {
 }
 
 void GameManager::init() {
-
-    std::vector<Entity*> allGameObjects;
-
-    headTexture = LoadTexture(Constants::SNAKE_HEAD_T);
-    bodyTextureStraight = LoadTexture(Constants::SNAKE_BODY_STR_T);
-    bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
-    bodyTextureTail = LoadTexture(Constants::SNAKE_BODY_TL_T);
-    foodTexture = LoadTexture(Constants::FOOD_T);
-    //snake.turn(Constants::Direction::RIGHT);
+    headTexture = loadTileTexture(Constants::SNAKE_HEAD_T);
+    bodyTextureStraight = loadTileTexture(Constants::SNAKE_BODY_STR_T);
+    bodyTextureCurved = loadTileTexture(Constants::SNAKE_BODY_CRV_T);
+    bodyTextureTail = loadTileTexture(Constants::SNAKE_BODY_TL_T);
+    foodTexture = loadTileTexture(Constants::FOOD_T);
     
     snake = std::make_unique<Snake>(
         Constants::GRID_COLS/2-1, Constants::GRID_ROWS/2,
@@ -185,5 +197,6 @@ void GameManager::end() {
     UnloadTexture(headTexture);
     UnloadTexture(bodyTextureStraight);
     UnloadTexture(bodyTextureCurved);
+    UnloadTexture(bodyTextureTail);
     UnloadTexture(foodTexture);
 }
