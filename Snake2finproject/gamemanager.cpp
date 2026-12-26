@@ -284,7 +284,7 @@ void GameManager::run() {
             Rectangle source = { 0, 0, (float)texWin.width, (float)texWin.height };
             Rectangle dest = { 0 , 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
             DrawTexturePro(texWin, source, dest, { 0, 0 }, 0.0f, WHITE);
-            DrawText(TextFormat("Wins: %d", wins), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT - Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+            DrawText(TextFormat("Wins: %d", wins+1), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT - Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
 
             EndDrawing();
         }
