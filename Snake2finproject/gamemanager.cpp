@@ -8,6 +8,7 @@
 #include <random>
 #include "entity.h"
 #include "food.h"
+#include "obstacle.h"
 #include <iostream>
 #include <filesystem>
 #include <memory>
@@ -171,6 +172,28 @@ bool GameManager::spawnFood() {
     }
 }
 
+bool GameManager::spawnObstacle() {
+    std::vector<Math::Vec2<int>> freeCells;
+    for (int i = 0; i < Constants::GRID_ROWS; ++i) {
+        for (int j = 0; j < Constants::GRID_COLS; ++j) {
+            if (!occupied[i][j] && !snake->check4Snake(Math::Vec2<int>(i, j))) {
+                Math::Vec2<int> pos(i, j);
+                freeCells.push_back(pos);
+            }
+        }
+    }
+
+    if (!freeCells.empty()) {
+        Math::Vec2<int> pos = freeCells[GetRandomValue(0, freeCells.size() - 1)];
+        allGameObjects.push_back(new Obstacle(pos, cactusTexture));
+        occupied[pos.getX()][pos.getY()] = true;
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
 void GameManager::init() {
     headTexture = loadTileTexture(Constants::SNAKE_HEAD_T);
     bodyTextureStraight = loadTileTexture(Constants::SNAKE_BODY_STR_T);
@@ -195,15 +218,30 @@ void GameManager::startSnake() {
 
 void GameManager::eat() {
     for (int i = 0; i < allGameObjects.size(); ++i) {
-        std::cout << "object\n";
-        if (allGameObjects.at(i)->getGridPos() == snake->getGridPos()){
-            score += static_cast<Food*>(allGameObjects.at(i))->getPointValue();
-            occupied[allGameObjects.at(i)->getGridPos().getX()][allGameObjects.at(i)->getGridPos().getY()] = false;
-            delete allGameObjects.at(i);
+        Entity* obj = allGameObjects.at(i);
+
+        if (obj->getGridPos() == snake->getGridPos()) {
+
+            if (Obstacle* obstacle = dynamic_cast<Obstacle*>(obj)) {
+                if (obstacle->isLethal()) {
+                    snake->setAlive(false);
+                    break;
+                }
+            }
+
+            if (Food* food = dynamic_cast<Food*>(obj)) {
+                score += food->getPointValue();
+                snake->grow();
+            }
+
+            occupied[obj->getGridPos().getX()]
+                [obj->getGridPos().getY()] = false;
+
+            delete obj;
             allGameObjects.erase(allGameObjects.begin() + i);
-            std::cout << "delete\n";
-            snake->grow();
-       }
+
+            break;
+        }
     }
 
     return;
@@ -278,6 +316,7 @@ void GameManager::run() {
             if (foodTimer >= Constants::BASE_FOOD_DELAY && snake->getIsAlive()) {
                 foodTimer -= Constants::BASE_FOOD_DELAY;
                 spawnFood();
+                spawnObstacle();
             }
             // Draw
             //----------------------------------------------------------------------------------

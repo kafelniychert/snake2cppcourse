@@ -38,6 +38,7 @@ private:
     void startSnake();
     void resetObjects();
     bool spawnFood();
+    bool spawnObstacle();
     void eat();
     void checkForGameStart();
     void checkForGameRestart();

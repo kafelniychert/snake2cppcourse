@@ -62,6 +62,9 @@
     <ClInclude Include="vec2.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
+    <ClInclude Include="obstacle.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="food.cpp">
@@ -89,6 +92,9 @@
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="snakepart.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="obstacle.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>

@@ -18,7 +18,7 @@ public:
     ~Snake() = default;
 
     bool getIsAlive() const { return isAlive; };
-    void setAlive(bool active);
+    void setAlive(bool alive) { this->isAlive = alive; }
 
     void draw() override;
     void update() override;
