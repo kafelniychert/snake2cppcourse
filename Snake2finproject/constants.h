@@ -35,8 +35,8 @@ namespace Constants {
     constexpr Color COLOR_SNAKE_HEAD = { 50, 205, 50, 255 };  // Lime Green
     constexpr Color COLOR_SNAKE_BODY = { 0, 150, 0, 255 };    // Darker Green
 
-    constexpr const char* SNAKE_HEAD_T = "resources/snake_head.png";
-    constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body.png";
+    constexpr const char* SNAKE_HEAD_T = "resources/snake_head_old.png";
+    constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body_straight.png";
     constexpr const char* SNAKE_BODY_CRV_T = "resources/apple.png";
 
     constexpr const char* FOOD_T = "resources/apple.png";

@@ -30,6 +30,7 @@ private:
     bool isAlive;
     Constants::Direction dir;
     Constants::Direction lastMoveDir;
+    Constants::Direction tailSpawnDir;
     SnakeHead head;
     // Math::LinkedList<SnakeBody> body;  // Enable once SnakeBody is implemented.
     Texture2D texHead;
