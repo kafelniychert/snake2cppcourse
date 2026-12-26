@@ -35,6 +35,7 @@ GameManager::GameManager() {
     bodyTextureTail = { 0 };
     foodTexture = { 0 };
     score = 0;
+    flag = 0;
 }
 GameManager::~GameManager() {
 
@@ -60,6 +61,37 @@ std::optional<Constants::Direction> handleInput() {
     }
 
     return std::nullopt;
+}
+
+void GameManager::checkForGameStart() {
+    if (IsKeyDown(KEY_ENTER)) {
+        flag = 1;
+        startSnake();
+        resetObjects();
+    }
+
+}
+void GameManager::checkForGameRestart() {
+    if (IsKeyDown(KEY_SPACE)) {
+        flag = 0;
+        score = 0;
+        startSnake();
+        resetObjects();
+
+    }
+}
+
+void GameManager::resetObjects() {
+    for (Entity* obj : allGameObjects) {
+        delete obj;
+    }
+    allGameObjects.clear();
+
+    for (int i = 0; i < Constants::GRID_COLS; ++i) {
+        for (int j = 0; j < Constants::GRID_ROWS; ++j) {
+            occupied[i][j] = false;
+        }
+    }
 }
 
 bool GameManager::spawnFood() {
@@ -90,9 +122,15 @@ void GameManager::init() {
     bodyTextureCurved = loadTileTexture(Constants::SNAKE_BODY_CRV_T);
     bodyTextureTail = loadTileTexture(Constants::SNAKE_BODY_TL_T);
     foodTexture = loadTileTexture(Constants::FOOD_T);
-    
+    cactusTexture = loadTileTexture(Constants::OBST_T);
+    texStart = LoadTexture(Constants::START_SCREEN_T);
+    texWin = LoadTexture(Constants::WIN_SCREEN_T);
+    texLose = LoadTexture(Constants::LOSS_SCREEN_T);
+}
+
+void GameManager::startSnake() {
     snake = std::make_unique<Snake>(
-        Constants::GRID_COLS/2-1, Constants::GRID_ROWS/2,
+        Constants::GRID_COLS / 2 - 1, Constants::GRID_ROWS / 2,
         headTexture,
         bodyTextureStraight,
         bodyTextureCurved,
@@ -134,56 +172,76 @@ void GameManager::run() {
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
-        // Update
-        
-        float deltaTime = GetFrameTime();
-        moveTimer += deltaTime;
-        foodTimer += deltaTime;
-
-        std::optional<Constants::Direction> newDir = handleInput();
-        if (newDir.has_value()) {
-            //std::cout << "input\n";
-            snake->turn(newDir.value());
+        if (flag == 0) {
+            checkForGameStart();
+            BeginDrawing();
+            ClearBackground(RAYWHITE);
+            //std::cout << texStart.width << " x " << texStart.height << '\n';
+            Rectangle source = { 0, 0, (float)texStart.width, (float)texStart.height };
+            Rectangle dest = { 0 , 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT};
+            DrawTexturePro(texStart, source, dest, { 0, 0 }, 0.0f, WHITE);
+            EndDrawing();
         }
-
-        float moveDelay = Constants::BASE_MOVE_DELAY -
-            (Constants::BASE_MOVE_DELAY - Constants::MIN_MOVE_DELAY) *
-            (static_cast<float>(score) / Constants::WIN_POINTS);
-
-        moveDelay = std::max(Constants::MIN_MOVE_DELAY, moveDelay);
-
-        if (moveTimer >= moveDelay) {
-            moveTimer -= moveDelay;
-            snake->move();
-            eat();
+        if (flag == 3) {
+            checkForGameRestart();
+            BeginDrawing();
+            ClearBackground(RAYWHITE);
+            //std::cout << texStart.width << " x " << texStart.height << '\n';
+            Rectangle source = { 0, 0, (float)texWin.width, (float)texWin.height };
+            Rectangle dest = { 0 , 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
+            DrawTexturePro(texWin, source, dest, { 0, 0 }, 0.0f, WHITE);
+            EndDrawing();
         }
-        if (foodTimer >= Constants::BASE_FOOD_DELAY && snake->getIsAlive()) {
-            foodTimer -= Constants::BASE_FOOD_DELAY;
-            spawnFood();
-
-            /*for (Entity* object : allGameObjects) {
-                std::cout << object->getGridPos().getX() << ' ' << object->getGridPos().getY() << ' ';
+        if (flag == 1 || flag == 2) {
+            if (!snake->getIsAlive()) {
+                flag = 2;
+                checkForGameRestart();
             }
-            std::cout << "\n";*/
-            //allGameObjects[3];
+            float deltaTime = GetFrameTime();
+            moveTimer += deltaTime;
+            foodTimer += deltaTime;
+            std::optional<Constants::Direction> newDir = handleInput();
+            if (newDir.has_value()) {
+                //std::cout << "input\n";
+                snake->turn(newDir.value());
+            }
+            float moveDelay = Constants::BASE_MOVE_DELAY -
+                (Constants::BASE_MOVE_DELAY - Constants::MIN_MOVE_DELAY) *
+                (static_cast<float>(score) / Constants::WIN_POINTS);
+            moveDelay = std::max(Constants::MIN_MOVE_DELAY, moveDelay);
+            if (moveTimer >= moveDelay) {
+                moveTimer -= moveDelay;
+                snake->move();
+                eat();
+                if (score >= 67) {
+                    flag = 3;
+                }
+            }
+            if (foodTimer >= Constants::BASE_FOOD_DELAY && snake->getIsAlive()) {
+                foodTimer -= Constants::BASE_FOOD_DELAY;
+                spawnFood();
+            }
+            // Draw
+            //----------------------------------------------------------------------------------
+            BeginDrawing();
+            ClearBackground(RAYWHITE);
+            GameBoard::draw();
+            for (Entity* object : allGameObjects) {
+                object->draw();
+            }
+            snake->draw();
+
+            if (flag == 2) {
+                DrawText(TextFormat("Game over!", score), Constants::SCREEN_WIDTH/2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2, Constants::CELL_SIZE, LIGHTGRAY);
+                DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2 - Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+            }
+            else {
+                DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH - Constants::CELL_SIZE * 5, 0 + Constants::CELL_SIZE / 2, Constants::CELL_SIZE, LIGHTGRAY);
+            }
+
+            EndDrawing();
         }
-        
 
-        // Draw
-        //----------------------------------------------------------------------------------
-        BeginDrawing();
-
-        ClearBackground(RAYWHITE);
-        GameBoard::draw();
-        for (Entity* object : allGameObjects) {
-            object->draw();
-        }
-        snake->draw();
-        DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
-        
-
-        EndDrawing();
-        //----------------------------------------------------------------------------------
     }
 
     // De-Initialization
@@ -200,4 +258,8 @@ void GameManager::end() {
     UnloadTexture(bodyTextureCurved);
     UnloadTexture(bodyTextureTail);
     UnloadTexture(foodTexture);
+    UnloadTexture(texStart);
+    UnloadTexture(texWin);
+    UnloadTexture(texLose);
+
 }

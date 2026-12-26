@@ -154,6 +154,7 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
   </ItemDefinitionGroup>
   <ItemGroup>
     <Image Include="resources\apple.png" />
+    <Image Include="resources\win_screen.png" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="constants.h" />
