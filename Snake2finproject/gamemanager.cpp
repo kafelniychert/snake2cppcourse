@@ -4,7 +4,6 @@
 #include "constants.h"
 #include "vector"
 #include "algorithm"
-
 #include "vec2.h"
 #include <random>
 #include "entity.h"
