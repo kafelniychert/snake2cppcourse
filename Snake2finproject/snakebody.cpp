@@ -2,53 +2,98 @@
 #include "SnakePart.h"
 #include "Constants.h"
 
-SnakeBody::SnakeBody(int x, int y, Texture2D tex, Constants::Direction dir)
-    : SnakePart(x, y, tex, dir) {
+SnakeBody::SnakeBody(int x, int y, Texture2D tex, Texture2D texCrv, Texture2D texTail, Constants::Direction dir)
+    : SnakePart(x, y, tex, dir), texCrv(texCrv), texTail(texTail), flag(0) {
 }
 
-SnakeBody::SnakeBody(Math::Vec2<int> pos, Texture2D tex, Constants::Direction dir)
-    : SnakePart(pos, tex, dir) {
+SnakeBody::SnakeBody(Math::Vec2<int> pos, Texture2D tex, Texture2D texCrv, Texture2D texTail, Constants::Direction dir)
+    : SnakePart(pos, tex, dir), texCrv(texCrv), texTail(texTail), flag(0) {
 }
 
 void SnakeBody::draw() {
+    float screenX = static_cast<float>(
+        gridPos.getX() * Constants::CELL_SIZE
+        );
+    float screenY = static_cast<float>(
+        gridPos.getY() * Constants::CELL_SIZE
+        );
 
-    //TODO: 
-    //Add curved option of texture, add variable(?) to switch between states and add logic (prolly into snake.cpp) to change the texture type dependoing on neighbor pos
+    Rectangle source = {
+        0, 0,
+        static_cast<float>(tex.width),
+        static_cast<float>(tex.height)
+    };
 
-    //DrawRectangle(gridPos.getX() * Constants::CELL_SIZE, gridPos.getY() * Constants::CELL_SIZE, Constants::CELL_SIZE, Constants::CELL_SIZE, RED);
-
-
-    // Calculate screen position (assuming you have a helper in Entity)
-    float screenX = static_cast<float>(gridPos.getX() * Constants::CELL_SIZE);
-    float screenY = static_cast<float>(gridPos.getY() * Constants::CELL_SIZE);
-
-    // Draw the texture scaled to the cell size
-    Rectangle source = { 0, 0, (float)tex.width, (float)tex.height };
     Rectangle dest = {
-    screenX + Constants::CELL_SIZE / 2.0f,
-    screenY + Constants::CELL_SIZE / 2.0f,
-    (float)Constants::CELL_SIZE,
-    (float)Constants::CELL_SIZE
+        screenX + Constants::CELL_SIZE / 2.0f,
+        screenY + Constants::CELL_SIZE / 2.0f,
+        static_cast<float>(Constants::CELL_SIZE),
+        static_cast<float>(Constants::CELL_SIZE)
+    };
+
+    Vector2 origin = {
+        dest.width / 2.0f,
+        dest.height / 2.0f
     };
 
     float angle = 0;
-    if (dir == Constants::Direction::LEFT) {
+
+    // Straight body and tail orientation.
+    switch (dir) {
+    case Constants::Direction::LEFT:
         angle = 0;
-    }
-    if (dir == Constants::Direction::UP) {
+        break;
+    case Constants::Direction::UP:
         angle = 90;
-    }
-    if (dir == Constants::Direction::RIGHT) {
+        break;
+    case Constants::Direction::RIGHT:
         angle = 180;
-    }
-    if (dir == Constants::Direction::DOWN) {
+        break;
+    case Constants::Direction::DOWN:
         angle = -90;
+        break;
     }
 
+    if (flag == 0) {
+        DrawTexturePro(tex, source, dest, origin, angle, WHITE);
+    }
+    else if (flag == 2) {
+        DrawTexturePro(texTail, source, dest, origin, angle, WHITE);
+    }
+    else if (flag >= 100 && flag <= 133) {
+        int firstDirection = (flag / 10) % 10;
+        int secondDirection = flag % 10;
 
-    DrawTexturePro(tex, source, dest, { dest.width / 2.0f,dest.height / 2.0f }, angle, WHITE);
+        float curveAngle = 0;
+        bool flipX = false;
+        bool flipY = false;
 
-    //std::cout << gridPos.getX() << ' ' << gridPos.getY() << "\n";
+        // Default texture: LEFT + DOWN (2 + 3).
+        if (firstDirection == 2 && secondDirection == 3) {
+            curveAngle = 0;
+        }
+        // UP + LEFT (1 + 2).
+        else if (firstDirection == 1 && secondDirection == 2) {
+            curveAngle = 90;
+        }
+        // RIGHT + UP (0 + 1).
+        else if (firstDirection == 0 && secondDirection == 1) {
+            curveAngle = 180;
+        }
+        // RIGHT + DOWN (0 + 3).
+        else if (firstDirection == 0 && secondDirection == 3) {
+            curveAngle = -90;
+        }
+
+        DrawTexturePro(
+            texCrv,
+            source,
+            dest,
+            origin,
+            curveAngle,
+            WHITE
+        );
+    }
 }
 
 void SnakeBody::update() {

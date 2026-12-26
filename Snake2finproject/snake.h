@@ -13,8 +13,8 @@
 
 class Snake : public Entity {
 public:
-    Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC);
-    Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC);
+    Snake(int x, int y, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC, Texture2D texBodyT);
+    Snake(Math::Vec2<int> pos, Texture2D texHead, Texture2D texBodyS, Texture2D texBodyC, Texture2D texBodyT);
     ~Snake() = default;
 
     bool getIsAlive() const;
@@ -25,6 +25,7 @@ public:
     void move();
     void turn(Constants::Direction newDir);
     void grow();
+    void updateTextures();
 
 private:
     bool isAlive;
@@ -36,6 +37,7 @@ private:
     Texture2D texHead;
     Texture2D texBodyS;
     Texture2D texBodyC;
+    Texture2D texBodyT;
     Math::LinkedList<SnakeBody> body;
 };
 

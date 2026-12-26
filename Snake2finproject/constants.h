@@ -38,9 +38,10 @@ namespace Constants {
     constexpr const char* SNAKE_HEAD_T = "resources/snake_head.png";
     constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body.png";
     constexpr const char* SNAKE_BODY_CRV_T = "resources/snake_body_curved.png";
+    constexpr const char* SNAKE_BODY_TL_T = "resources/snake_tail.png";
 
     constexpr const char* FOOD_T = "resources/apple.png";
-
+    constexpr const char* OBST_T = "resources/cactus.png";
 
     enum class Direction {
         UP,

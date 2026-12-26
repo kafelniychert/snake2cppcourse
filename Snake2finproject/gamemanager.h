@@ -14,6 +14,7 @@ private:
     Texture2D headTexture;
     Texture2D bodyTextureStraight;
     Texture2D bodyTextureCurved;
+    Texture2D bodyTextureTail;
     Texture2D foodTexture;
 
     // --- Game Objects ---

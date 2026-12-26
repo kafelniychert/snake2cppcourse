@@ -76,6 +76,7 @@ void GameManager::init() {
     headTexture = LoadTexture(Constants::SNAKE_HEAD_T);
     bodyTextureStraight = LoadTexture(Constants::SNAKE_BODY_STR_T);
     bodyTextureCurved = LoadTexture(Constants::SNAKE_BODY_CRV_T);
+    bodyTextureTail = LoadTexture(Constants::SNAKE_BODY_TL_T);
     foodTexture = LoadTexture(Constants::FOOD_T);
     //snake.turn(Constants::Direction::RIGHT);
     
@@ -83,7 +84,8 @@ void GameManager::init() {
         Constants::GRID_COLS/2-1, Constants::GRID_ROWS/2,
         headTexture,
         bodyTextureStraight,
-        bodyTextureCurved
+        bodyTextureCurved,
+        bodyTextureTail
     );
 }
 
@@ -164,7 +166,7 @@ void GameManager::run() {
             object->draw();
         }
         snake->draw();
-        DrawText(TextFormat("Score: %d", score), Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
+        DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH-Constants::CELL_SIZE*5, 0+Constants::CELL_SIZE/2, Constants::CELL_SIZE, LIGHTGRAY);
         
 
         EndDrawing();
