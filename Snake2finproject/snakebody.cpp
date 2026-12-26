@@ -1,23 +1,37 @@
-#include "SnakeBody.h"
-#include "SnakePart.h"
-#include "Constants.h"
+/**
+ * @file snakebody.cpp
+ * @brief Selection and rotation of straight, curved and tail sprites.
+ */
 
+#include "snakebody.h"
+#include "constants.h"
+
+/**
+ * @par Implementation
+ * The straight texture goes to SnakePart. The corner and tail textures belong to the derived segment.
+ */
 SnakeBody::SnakeBody(int x, int y, Texture2D tex, Texture2D texCrv, Texture2D texTail, Constants::Direction dir)
     : SnakePart(x, y, tex, dir), texCrv(texCrv), texTail(texTail), flag(0) {
 }
 
+/**
+ * @par Implementation
+ * A new segment starts with flag zero until the snake calculates the shapes of its neighbors.
+ */
 SnakeBody::SnakeBody(Math::Vec2<int> pos, Texture2D tex, Texture2D texCrv, Texture2D texTail, Constants::Direction dir)
     : SnakePart(pos, tex, dir), texCrv(texCrv), texTail(texTail), flag(0) {
 }
 
+/**
+ * @par Implementation
+ * A shape code in the hundreds identifies a corner. Its tens and units digits select the two sides to join.
+ * Straight and tail sprites use the segment's heading directly.
+ */
 void SnakeBody::draw() {
-    float screenX = static_cast<float>(
-        gridPos.getX() * Constants::CELL_SIZE
-        );
-    float screenY = static_cast<float>(
-        gridPos.getY() * Constants::CELL_SIZE
-        );
+    float screenX = static_cast<float>(gridPos.getX() * Constants::CELL_SIZE);
+    float screenY = static_cast<float>(gridPos.getY() * Constants::CELL_SIZE);
 
+    // All three sprites share the same size and center of rotation.
     Rectangle source = {
         0, 0,
         static_cast<float>(tex.width),
@@ -38,7 +52,7 @@ void SnakeBody::draw() {
 
     float angle = 0;
 
-    // Straight body and tail orientation.
+    // The unrotated tail connects to the tile on its left.
     switch (dir) {
     case Constants::Direction::LEFT:
         angle = 0;
@@ -61,26 +75,22 @@ void SnakeBody::draw() {
         DrawTexturePro(texTail, source, dest, origin, angle, WHITE);
     }
     else if (flag >= 100 && flag <= 133) {
+        // The last two digits identify the two edges that the curve must join.
         int firstDirection = (flag / 10) % 10;
         int secondDirection = flag % 10;
 
         float curveAngle = 0;
-        bool flipX = false;
-        bool flipY = false;
 
-        // Default texture: LEFT + DOWN (2 + 3).
+        // The original corner joins left and down. Rotate it for the other pairs.
         if (firstDirection == 2 && secondDirection == 3) {
             curveAngle = 0;
         }
-        // UP + LEFT (1 + 2).
         else if (firstDirection == 1 && secondDirection == 2) {
             curveAngle = 90;
         }
-        // RIGHT + UP (0 + 1).
         else if (firstDirection == 0 && secondDirection == 1) {
             curveAngle = 180;
         }
-        // RIGHT + DOWN (0 + 3).
         else if (firstDirection == 0 && secondDirection == 3) {
             curveAngle = -90;
         }
@@ -94,8 +104,4 @@ void SnakeBody::draw() {
             WHITE
         );
     }
-}
-
-void SnakeBody::update() {
-    // TODO: Update body segment if needed
 }

@@ -1,28 +1,35 @@
-#include "Obstacle.h"
-#include "Constants.h"
+/**
+ * @file obstacle.cpp
+ * @brief Construction and grid rendering for cactus hazards.
+ */
 
+#include "obstacle.h"
+#include "constants.h"
+
+/**
+ * @par Implementation
+ * The coordinate overload lets a caller place a cactus without first constructing a vector.
+ */
 Obstacle::Obstacle(int x, int y, Texture2D tex)
     : Object(x, y, tex) {}
-// Food a(3, 5, apple);
+
+/**
+ * @par Implementation
+ * The spawn routine passes its selected cell directly to the Object constructor.
+ */
 Obstacle::Obstacle(Math::Vec2<int> pos, Texture2D tex)
     : Object(pos, tex) {}
 
-
-void Obstacle::update() {
-    // Optional: Add a simple bobbing animation or timer here later
-}
-
+/**
+ * @par Implementation
+ * Use the same cell dimensions for drawing and collision detection so the visible cactus occupies
+ * exactly one grid square.
+ */
 void Obstacle::draw() {
-    
-
-    //DrawRectangle(gridPos.getX() * Constants::CELL_SIZE, gridPos.getY() * Constants::CELL_SIZE, Constants::CELL_SIZE, Constants::CELL_SIZE, RED);
-
-
-    // Calculate screen position (assuming you have a helper in Entity)
+    // raylib draws from the top-left pixel of this cell with no rotation.
     float screenX = static_cast<float>(gridPos.getX() * Constants::CELL_SIZE);
     float screenY = static_cast<float>(gridPos.getY() * Constants::CELL_SIZE);
 
-    // Draw the texture scaled to the cell size
     Rectangle source = { 0, 0, (float)texture.width, (float)texture.height };
     Rectangle dest = { screenX, screenY, (float)Constants::CELL_SIZE, (float)Constants::CELL_SIZE };
     DrawTexturePro(texture, source, dest, { 0, 0 }, 0.0f, WHITE);

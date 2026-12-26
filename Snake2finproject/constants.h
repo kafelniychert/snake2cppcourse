@@ -1,58 +1,57 @@
+/**
+ * @file constants.h
+ * @brief Grid dimensions, timing, colors, resource paths and movement directions.
+ */
+
 #pragma once
 
 #include "raylib.h"
 
+/**
+ * @brief Settings shared by movement, rendering and the game loop.
+ *
+ * @details Grid coordinates count cells from the top left. Only the drawing code converts them into
+ *          pixels. Asset paths are resolved relative to the process working directory.
+ */
 namespace Constants {
-    // ==========================================
-    // Screen and Grid Dimensions
-    // ==========================================
-    constexpr int SCREEN_WIDTH = 1200;
-    constexpr int SCREEN_HEIGHT = 1200;
+    // The screen and cell sizes are in pixels. Positions in game logic count cells.
+    constexpr int SCREEN_WIDTH = 1200; ///< Window width in pixels.
+    constexpr int SCREEN_HEIGHT = 1200; ///< Window height in pixels.
+    constexpr int CELL_SIZE = 80; ///< Side length of one square tile.
+    constexpr int GRID_COLS = SCREEN_WIDTH / CELL_SIZE; ///< Number of complete columns.
+    constexpr int GRID_ROWS = SCREEN_HEIGHT / CELL_SIZE; ///< Number of complete rows.
 
-    constexpr int CELL_SIZE = 80; // The pixel size of one 1x1 logical tile
+    // Rendering runs every frame. Movement and spawning use separate timers in seconds.
+    constexpr int TARGET_FPS = 60; ///< Target number of frames per second.
+    constexpr float BASE_MOVE_DELAY = 0.5f; ///< Seconds per step at zero points.
+    constexpr float MIN_MOVE_DELAY = 0.2f; ///< Shortest interval between moves.
+    constexpr float BASE_FOOD_DELAY = 3.0f; ///< One attempt each for an apple and a cactus.
+    constexpr int WIN_POINTS = 67;          ///< An apple that reaches this score wins the round.
 
-    // Automatically calculate grid boundaries based on screen size
-    constexpr int GRID_COLS = SCREEN_WIDTH / CELL_SIZE;
-    constexpr int GRID_ROWS = SCREEN_HEIGHT / CELL_SIZE;
+    // The parity of row + column selects the checkerboard shade.
+    constexpr Color COLOR_BG_TILE_LIGHT = { 20, 20, 20, 255 }; ///< Shade for an odd row and column sum.
+    constexpr Color COLOR_BG_TILE_DARK = { 40, 40, 40, 255 }; ///< Shade for an even row and column sum.
 
-    // ==========================================
-    // Game Settings & Timings
-    // ==========================================
-    constexpr int TARGET_FPS = 60;
-    constexpr float BASE_MOVE_DELAY = 0.5f; // Time in seconds between snake movements
-    constexpr float MIN_MOVE_DELAY = 0.2f;
-    constexpr float BASE_FOOD_DELAY = 3.0f; // Time in seconds between food spawns
+    // These paths are relative to the game's working directory.
+    constexpr const char* SNAKE_HEAD_T = "resources/snake_head.png"; ///< Head artwork.
+    constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body.png"; ///< Straight tile artwork.
+    constexpr const char* SNAKE_BODY_CRV_T = "resources/snake_body_curved.png"; ///< Corner artwork.
+    constexpr const char* SNAKE_BODY_TL_T = "resources/snake_tail.png"; ///< Tail artwork.
+    constexpr const char* START_SCREEN_T = "resources/start_screen.png"; ///< Menu background.
+    constexpr const char* WIN_SCREEN_T = "resources/win_screen.png"; ///< Victory background.
+    constexpr const char* FOOD_T = "resources/apple.png"; ///< Apple artwork.
+    constexpr const char* OBST_T = "resources/cactus.png"; ///< Cactus artwork.
 
-    // ==========================================
-    // File I/O Paths
-    // ==========================================
-    constexpr const char* HIGH_SCORE_FILE = "data/highscores.txt";
-    constexpr int WIN_POINTS = 67;
-
-    // ==========================================
-    // Colors (Raylib Color Structs)
-    // ==========================================
-    constexpr Color COLOR_BG_TILE_LIGHT = { 20, 20, 20, 255 };
-    constexpr Color COLOR_BG_TILE_DARK = { 40, 40, 40, 255 };
-    constexpr Color COLOR_SNAKE_HEAD = { 50, 205, 50, 255 };  // Lime Green
-    constexpr Color COLOR_SNAKE_BODY = { 0, 150, 0, 255 };    // Darker Green
-
-    constexpr const char* SNAKE_HEAD_T = "resources/snake_head.png";
-    constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body.png";
-    constexpr const char* SNAKE_BODY_CRV_T = "resources/snake_body_curved.png";
-    constexpr const char* SNAKE_BODY_TL_T = "resources/snake_tail.png";
-    constexpr const char* START_SCREEN_T = "resources/start_screen.png";
-    constexpr const char* WIN_SCREEN_T = "resources/win_screen.png";
-    constexpr const char* LOSS_SCREEN_T = "resources/win_screen.png";
-
-    constexpr const char* FOOD_T = "resources/apple.png";
-    constexpr const char* OBST_T = "resources/cactus.png";
-
+    /**
+     * @brief Represent a move along a single grid axis.
+     *
+     * @details Moving up decreases the row number. The enum order differs from the corner codes used by
+     *          SnakeBody, so the renderer uses an explicit conversion.
+     */
     enum class Direction {
-        UP,
-        DOWN,
-        LEFT,
-        RIGHT
+        UP,    ///< Decrease the row by one.
+        DOWN,  ///< Increase the row by one.
+        LEFT,  ///< Decrease the column by one.
+        RIGHT  ///< Increase the column by one.
     };
-
 }
