@@ -6,6 +6,8 @@
 #include "Entity.h"   
 #include "Snake.h"
 #include <memory>
+#include <optional>
+
 
 
 class GameManager {
@@ -20,6 +22,8 @@ private:
     Texture2D texStart;
     Texture2D texWin;
     Texture2D texLose;
+    int highScore = 0;
+    int wins = 0;
 
     // --- Game Objects ---
     std::vector<Entity*> allGameObjects;
@@ -37,6 +41,9 @@ private:
     void eat();
     void checkForGameStart();
     void checkForGameRestart();
+    void saveData();
+    void loadData();
+    std::optional<Constants::Direction> handleInput();
 
 public:
     GameManager();

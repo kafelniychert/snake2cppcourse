@@ -41,7 +41,7 @@ namespace Constants {
     constexpr const char* SNAKE_BODY_STR_T = "resources/snake_body.png";
     constexpr const char* SNAKE_BODY_CRV_T = "resources/snake_body_curved.png";
     constexpr const char* SNAKE_BODY_TL_T = "resources/snake_tail.png";
-    constexpr const char* START_SCREEN_T = "resources/win_screen.png";
+    constexpr const char* START_SCREEN_T = "resources/start_screen.png";
     constexpr const char* WIN_SCREEN_T = "resources/win_screen.png";
     constexpr const char* LOSS_SCREEN_T = "resources/win_screen.png";
 

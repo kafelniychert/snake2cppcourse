@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <fstream>
 
 namespace {
     Texture2D loadTileTexture(const char* path) {
@@ -46,7 +47,7 @@ GameManager::~GameManager() {
     allGameObjects.clear();
 }
 
-std::optional<Constants::Direction> handleInput() {
+std::optional<Constants::Direction> GameManager::handleInput() {
     if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) {
         return Constants::Direction::LEFT;
     }
@@ -58,6 +59,9 @@ std::optional<Constants::Direction> handleInput() {
     }
     if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) {
         return Constants::Direction::DOWN;
+    }
+    if (IsKeyDown(KEY_Z) && IsKeyDown(KEY_O) && IsKeyDown(KEY_V)) {
+        score = 66;
     }
 
     return std::nullopt;
@@ -73,6 +77,24 @@ void GameManager::checkForGameStart() {
 }
 void GameManager::checkForGameRestart() {
     if (IsKeyDown(KEY_SPACE)) {
+        if (flag == 2) {
+
+            if (score > highScore) {
+                highScore = score;
+                saveData();
+            }
+            saveData();
+        }
+        if (flag == 3) {
+            ++wins;
+
+            if (score > highScore) {
+                highScore = score;
+                saveData();
+            }
+            saveData();
+        }
+
         flag = 0;
         score = 0;
         startSnake();
@@ -92,6 +114,39 @@ void GameManager::resetObjects() {
             occupied[i][j] = false;
         }
     }
+}
+
+void GameManager::saveData() {
+    std::ofstream file("save.txt");
+
+    if (!file.is_open()) {
+        std::cerr << "Failed to save data!\n";
+        return;
+    }
+
+    file << highScore << '\n';
+    file << wins << '\n';
+
+    file.close();
+}
+
+void GameManager::loadData() {
+    std::ifstream file("save.txt");
+
+    if (!file.is_open()) {
+        // File doesn't exist yet: use default values.
+        highScore = 0;
+        wins = 0;
+        return;
+    }
+
+    if (!(file >> highScore >> wins)) {
+        // Invalid or corrupted save file.
+        highScore = 0;
+        wins = 0;
+    }
+
+    file.close();
 }
 
 bool GameManager::spawnFood() {
@@ -160,6 +215,7 @@ void GameManager::run() {
     SetTargetFPS(Constants::TARGET_FPS);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
+    loadData();
     init();
 
     float moveTimer = 0;
@@ -190,6 +246,8 @@ void GameManager::run() {
             Rectangle source = { 0, 0, (float)texWin.width, (float)texWin.height };
             Rectangle dest = { 0 , 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
             DrawTexturePro(texWin, source, dest, { 0, 0 }, 0.0f, WHITE);
+            DrawText(TextFormat("Wins: %d", wins), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT - Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+
             EndDrawing();
         }
         if (flag == 1 || flag == 2) {
@@ -233,7 +291,13 @@ void GameManager::run() {
 
             if (flag == 2) {
                 DrawText(TextFormat("Game over!", score), Constants::SCREEN_WIDTH/2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2, Constants::CELL_SIZE, LIGHTGRAY);
-                DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2 - Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+                DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2 + Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+                if (score > highScore) {
+                    DrawText(TextFormat("New Highscore!"), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2 + 2*Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+                }
+                else {
+                    DrawText(TextFormat("Highscore: %d", highScore), Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2, Constants::SCREEN_HEIGHT / 2 + 2 * Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+                }
             }
             else {
                 DrawText(TextFormat("Aura: %d", score), Constants::SCREEN_WIDTH - Constants::CELL_SIZE * 5, 0 + Constants::CELL_SIZE / 2, Constants::CELL_SIZE, LIGHTGRAY);
@@ -249,6 +313,23 @@ void GameManager::run() {
     //--------------------------------------------------------------------------------------
     CloseWindow();        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
+    if (flag == 2) {
+
+        if (score > highScore) {
+            highScore = score;
+            saveData();
+        }
+        saveData();
+    }
+    if (flag == 3) {
+        ++wins;
+
+        if (score > highScore) {
+            highScore = score;
+            saveData();
+        }
+        saveData();
+    }
 }
 
 void GameManager::end() {
