@@ -142,7 +142,7 @@ void Snake::updateTextures() {
  * body position.
  */
 bool Snake::check4Snake(Math::Vec2<int> pos) {
-    if (head.getGridPos() == pos) {
+    if (head.getGridPos() == pos || stepOnBoard(head.getGridPos(), dir) == pos) {
         return true;
     }
 

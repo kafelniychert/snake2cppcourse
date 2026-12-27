@@ -86,7 +86,7 @@ std::optional<Constants::Direction> GameManager::handleInput() {
     }
     // The Z + O + V shortcut sets the score one point below victory.
     // Directional input takes priority because the checks above return immediately.
-    if (IsKeyDown(KEY_Z) && IsKeyDown(KEY_O) && IsKeyDown(KEY_V)) {
+    if (IsKeyDown(KEY_Z) && IsKeyDown(KEY_O) && IsKeyDown(KEY_V) && flag == 1) {
         score = 66;
     }
 
@@ -343,6 +343,10 @@ void GameManager::run() {
             Rectangle source = { 0, 0, (float)texStart.width, (float)texStart.height };
             Rectangle dest = { 0, 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
             DrawTexturePro(texStart, source, dest, { 0, 0 }, 0.0f, WHITE);
+            DrawText(TextFormat("Press enter to play"),
+                Constants::CELL_SIZE * 2,
+                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+                Constants::CELL_SIZE, LIGHTGRAY);
             EndDrawing();
         }
         if (flag == 3) {
@@ -355,8 +359,12 @@ void GameManager::run() {
             // The current win is recorded when the player restarts or closes the game.
             DrawText(TextFormat("Wins: %d", wins + 1),
                 Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE*2,
                 Constants::CELL_SIZE, LIGHTGRAY);
+            DrawText(TextFormat("Press space to play again"),
+                Constants::CELL_SIZE * 4,
+                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+                Constants::CELL_SIZE/2, LIGHTGRAY);
 
             EndDrawing();
         }
@@ -408,6 +416,10 @@ void GameManager::run() {
             snake->draw();
 
             if (flag == 2) {
+                DrawText(TextFormat("Press space to restart"),
+                    Constants::CELL_SIZE * 4,
+                    Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+                    Constants::CELL_SIZE/2, LIGHTGRAY);
                 DrawText("Game over!",
                     Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
                     Constants::SCREEN_HEIGHT / 2,
