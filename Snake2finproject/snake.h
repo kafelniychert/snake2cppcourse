@@ -117,7 +117,7 @@ public:
      * @details Use the saved tail heading to step backwards from the current tail. Append the copied
      *          segment and recalculate the shapes so the old tail becomes part of the body.
      *
-     * @pre Call after the movement step that collected an apple.
+     * @pre Call after the movement step that collected a fruit.
      */
     void grow();
 
@@ -135,11 +135,10 @@ public:
     /**
      * @brief Test the head and body when choosing a spawn cell.
      *
-     * @details Check the head first, then examine body nodes until a matching position is found or the
-     *          list ends.
+     * @details Reserve the head and the cell directly ahead, then scan the body for a match.
      *
-     * @param[in] pos Candidate cell for an apple or cactus.
-     * @return True if any part of the snake occupies the cell.
+     * @param[in] pos Candidate cell for fruit or a cactus.
+     * @return True if the snake occupies the cell or is about to enter it.
      */
     bool check4Snake(Math::Vec2<int> pos);
 

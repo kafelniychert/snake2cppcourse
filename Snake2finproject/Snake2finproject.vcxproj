@@ -157,6 +157,7 @@ shell32.lib;$(CoreLibraryDependencies);</AdditionalDependencies>
   </ItemDefinitionGroup>
   <ItemGroup>
     <Image Include="resources\apple.png" />
+    <Image Include="resources\banana.png" />
     <Image Include="resources\cactus.png" />
     <Image Include="resources\snake_body.png" />
     <Image Include="resources\snake_body_curved.png" />

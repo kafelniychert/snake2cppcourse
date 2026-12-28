@@ -31,6 +31,7 @@ private:
     Texture2D bodyTextureCurved; ///< Sprite for two neighboring edges.
     Texture2D bodyTextureTail; ///< Tapered sprite for the last segment.
     Texture2D foodTexture; ///< Sprite shared by all apples.
+    Texture2D bananaTexture; ///< Sprite shared by all bonus bananas.
     Texture2D cactusTexture; ///< Sprite shared by all obstacles.
     Texture2D texStart; ///< Full-screen menu artwork.
     Texture2D texWin; ///< Victory artwork behind the win counter.
@@ -40,8 +41,8 @@ private:
     int wins = 0; ///< Recorded victories, excluding any pending win.
 
     // The manager owns these pointers. The snake is tracked separately.
-    std::vector<Entity*> allGameObjects; ///< Owned apples and cacti, drawn through Entity pointers.
-    bool occupied[Constants::GRID_COLS][Constants::GRID_ROWS] = {}; ///< [column][row] for apples and cacti.
+    std::vector<Entity*> allGameObjects; ///< Owned fruit and cacti, drawn through Entity pointers.
+    bool occupied[Constants::GRID_COLS][Constants::GRID_ROWS] = {}; ///< [column][row] for fruit and cacti.
     std::unique_ptr<Snake> snake; ///< Sole owner of the active snake, empty before the first start.
     int score; ///< Points in the current round, displayed as Aura.
     int flag;  ///< 0 = menu, 1 = playing, 2 = game over, 3 = victory.
@@ -49,17 +50,17 @@ private:
     /**
      * @brief Release the shared textures while the graphics context is still open.
      *
-     * @details Unload the six tile textures and the two backgrounds after the main loop finishes.
+     * @details Unload the seven tile textures and the two backgrounds after the main loop finishes.
      *
      * @pre init() has loaded the textures and the window remains open.
      */
     void end();
 
     /**
-     * @brief Load the six tile textures and both full-screen backgrounds.
+     * @brief Load the seven tile textures and both full-screen backgrounds.
      *
-     * @details Prepare the head, straight body, corner, tail, apple and cactus at grid scale. Load the
-     *          menu and victory images at their original dimensions for full-screen drawing.
+     * @details Prepare the snake, both fruits and the cactus at grid scale. Load the menu and victory
+     *          images at their original dimensions for full-screen drawing.
      *
      * @pre The graphics window is open and the resources directory is accessible.
      */
@@ -84,12 +85,13 @@ private:
     void resetObjects();
 
     /**
-     * @brief Place one apple or cactus on a randomly selected free cell.
+     * @brief Place one fruit or cactus on a randomly selected free cell.
      *
      * @details Exclude existing objects, the snake and the cell directly ahead of its head.
-     *          Register the new object and reserve its position before the next spawn attempt.
+     *          For food, roll once to choose an apple or a bonus banana. Reserve the chosen cell
+     *          before the next spawn attempt.
      *
-     * @param[in] isFood True for a one-point apple, false for a lethal cactus.
+     * @param[in] isFood True for fruit, false for a lethal cactus.
      * @return True if the object was placed, false if no valid cell remained.
      * @pre A snake has been created for the current round.
      */
@@ -99,8 +101,8 @@ private:
      * @brief Resolve a collision between the head and the item in its cell, if any.
      *
      * @details Compare the head position with each board item and use dynamic_cast to identify a match.
-     *          A lethal cactus stops the snake and stays on screen. An apple adds its reward, grows the
-     *          snake and is removed from both the board and the object list.
+     *          A lethal cactus stops the snake and stays on screen. Each fruit adds its point value, grows
+     *          the snake by one segment and is removed from the board and the object list.
      *
      * @pre The snake has completed its movement step.
      */
@@ -168,7 +170,7 @@ private:
     /**
      * @brief Draw the board shared by the playing and game-over screens.
      *
-     * @details Draw the tiles first, then the apples and cacti, and finally the snake.
+     * @details Draw the tiles first, then the fruit and cacti, and finally the snake.
      * @pre A snake has been created for the current round.
      */
     void drawBoard() const;
@@ -215,8 +217,8 @@ public:
     /**
      * @brief Manage the window and run the menu, gameplay and end screens until the user exits.
      *
-     * @details Load saved totals and textures once. Each frame handles input, advances the movement and
-     *          spawn timers during play, and draws the active screen. The score shortens the move
+     * @details Load saved totals and textures once. Each frame handles input, advances separate timers
+     *          for movement, fruit and cacti during play, and draws the active screen. The score shortens the move
      *          interval down to the configured minimum. On exit, release textures before closing the
      *          window and record any pending end-screen result.
      *

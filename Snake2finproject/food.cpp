@@ -1,6 +1,6 @@
 /**
  * @file food.cpp
- * @brief Construction, score reward and grid rendering for apples.
+ * @brief Construction, score reward and grid rendering for apples and bananas.
  */
 
 #include "food.h"
@@ -22,13 +22,13 @@ Food::Food(Math::Vec2<int> pos, Texture2D tex, int points)
 
 /**
  * @par Implementation
- * The collision handler reads pointValue while the apple is still alive.
+ * The collision handler reads pointValue before deleting the collected fruit.
  */
 int Food::getPointValue() const { return pointValue; }
 
 /**
  * @par Implementation
- * This override is constant for every apple, regardless of the reward.
+ * This override is constant for every fruit, regardless of the reward.
  */
 bool Food::isLethal() const { return false; }
 

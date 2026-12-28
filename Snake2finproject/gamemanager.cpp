@@ -50,6 +50,7 @@ GameManager::GameManager() {
     bodyTextureCurved = { 0 };
     bodyTextureTail = { 0 };
     foodTexture = { 0 };
+    bananaTexture = { 0 };
     score = 0;
     flag = 0;
 }
@@ -146,7 +147,7 @@ void GameManager::resetObjects() {
     }
     allGameObjects.clear();
 
-    // A cleared cell can hold an apple or a cactus.
+    // A cleared cell can hold a fruit or a cactus.
     for (int i = 0; i < Constants::GRID_COLS; ++i) {
         for (int j = 0; j < Constants::GRID_ROWS; ++j) {
             occupied[i][j] = false;
@@ -198,7 +199,7 @@ void GameManager::loadData() {
 
 /**
  * @par Implementation
- * Rebuild the list for each placement so a cactus cannot take the apple's new cell.
+ * Rebuild the list for each placement so two objects cannot share a cell.
  * The snake also reserves the cell immediately ahead of its head.
  */
 bool GameManager::spawnObject(bool isFood) {
@@ -220,7 +221,11 @@ bool GameManager::spawnObject(bool isFood) {
     const int index = GetRandomValue(0, static_cast<int>(freeCells.size()) - 1);
     const Math::Vec2<int> pos = freeCells[index];
     if (isFood) {
-        allGameObjects.push_back(new Food(pos, foodTexture, 1));
+        // Roll once per fruit so the same choice determines both its sprite and its reward.
+        const bool isBanana = GetRandomValue(1, 100) <= Constants::BANANA_CHANCE_PERCENT;
+        const Texture2D texture = isBanana ? bananaTexture : foodTexture;
+        const int points = isBanana ? Constants::BANANA_POINTS : Constants::APPLE_POINTS;
+        allGameObjects.push_back(new Food(pos, texture, points));
     }
     else {
         allGameObjects.push_back(new Obstacle(pos, cactusTexture));
@@ -241,6 +246,7 @@ void GameManager::init() {
     bodyTextureCurved = loadTileTexture(Constants::SNAKE_BODY_CRV_T);
     bodyTextureTail = loadTileTexture(Constants::SNAKE_BODY_TL_T);
     foodTexture = loadTileTexture(Constants::FOOD_T);
+    bananaTexture = loadTileTexture(Constants::BANANA_T);
     cactusTexture = loadTileTexture(Constants::OBST_T);
     texStart = LoadTexture(Constants::START_SCREEN_T);
     texWin = LoadTexture(Constants::WIN_SCREEN_T);
@@ -281,7 +287,7 @@ void GameManager::eat() {
 
             if (Food* food = dynamic_cast<Food*>(obj)) {
                 score += food->getPointValue();
-                snake->grow();
+                snake->grow(); // Each fruit adds exactly one segment, regardless of its points.
             }
 
             // Release the cell before deleting the object. Erasing then removes its pointer.
@@ -401,6 +407,7 @@ void GameManager::run() {
 
     float moveTimer = 0;
     float foodTimer = 0;
+    float cactusTimer = 0;
 
     // Menu and end screens share the same window as the board.
     while (!WindowShouldClose()) {
@@ -411,6 +418,7 @@ void GameManager::run() {
         if (flag == 0) {
             moveTimer = 0;
             foodTimer = 0;
+            cactusTimer = 0;
             checkForGameStart();
         }
         if (flag == 1) {
@@ -418,6 +426,7 @@ void GameManager::run() {
             float deltaTime = GetFrameTime();
             moveTimer += deltaTime;
             foodTimer += deltaTime;
+            cactusTimer += deltaTime;
             std::optional<Constants::Direction> newDir = handleInput();
             if (newDir.has_value()) {
                 snake->turn(newDir.value());
@@ -443,7 +452,10 @@ void GameManager::run() {
 
             if (foodTimer >= Constants::BASE_FOOD_DELAY && flag == 1) {
                 foodTimer -= Constants::BASE_FOOD_DELAY;
-                spawnObject(true);  // Apple
+                spawnObject(true); // Apple or banana
+            }
+            if (cactusTimer >= Constants::BASE_CACTUS_DELAY && flag == 1) {
+                cactusTimer -= Constants::BASE_CACTUS_DELAY;
                 spawnObject(false); // Cactus
             }
         }
@@ -473,7 +485,7 @@ void GameManager::run() {
 
 /**
  * @par Implementation
- * Each texture handle has a single owner, even though many segments or apples may use it. Release each
+ * Each texture handle has a single owner, even though many segments or fruits may use it. Release each
  * handle once before CloseWindow().
  */
 void GameManager::end() {
@@ -482,6 +494,7 @@ void GameManager::end() {
     UnloadTexture(bodyTextureCurved);
     UnloadTexture(bodyTextureTail);
     UnloadTexture(foodTexture);
+    UnloadTexture(bananaTexture);
     UnloadTexture(texStart);
     UnloadTexture(texWin);
     UnloadTexture(cactusTexture);

@@ -18,6 +18,9 @@
     <Image Include="resources\apple.png">
       <Filter>Файлы ресурсов</Filter>
     </Image>
+    <Image Include="resources\banana.png">
+      <Filter>Файлы ресурсов</Filter>
+    </Image>
     <Image Include="resources\win_screen.png">
       <Filter>Файлы ресурсов</Filter>
     </Image>
