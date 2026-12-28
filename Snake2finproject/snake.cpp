@@ -138,21 +138,14 @@ void Snake::updateTextures() {
 
 /**
  * @par Implementation
- * A head match ends the search immediately. The remaining checks compare the candidate with each stored
- * body position.
+ * Reserve the head and the next cell before checking the body, including across board edges.
  */
 bool Snake::check4Snake(Math::Vec2<int> pos) {
     if (head.getGridPos() == pos || stepOnBoard(head.getGridPos(), dir) == pos) {
         return true;
     }
 
-    for (int i = 0; i < body.size(); ++i) {
-        if (body.get(i)->getValue().getGridPos() == pos) {
-            return true;
-        }
-    }
-
-    return false;
+    return check4SnakeSelf(pos);
 }
 
 /**
@@ -160,8 +153,8 @@ bool Snake::check4Snake(Math::Vec2<int> pos) {
  * The head is stored separately, so scanning the list alone tests for an intersection with the body.
  */
 bool Snake::check4SnakeSelf(Math::Vec2<int> pos) {
-    for (int i = 0; i < body.size(); ++i) {
-        if (body.get(i)->getValue().getGridPos() == pos) {
+    for (auto* node = body.getFirst(); node; node = node->getNext()) {
+        if (node->getValue().getGridPos() == pos) {
             return true;
         }
     }

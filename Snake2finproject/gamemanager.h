@@ -84,26 +84,16 @@ private:
     void resetObjects();
 
     /**
-     * @brief Place a one-point apple on a random free cell.
+     * @brief Place one apple or cactus on a randomly selected free cell.
      *
-     * @details Collect cells without an item or a snake segment. If any remain, select a random index,
-     *          allocate the apple and mark its cell occupied.
+     * @details Exclude existing objects, the snake and the cell directly ahead of its head.
+     *          Register the new object and reserve its position before the next spawn attempt.
      *
-     * @return True when an apple was placed, false when no cell was available.
+     * @param[in] isFood True for a one-point apple, false for a lethal cactus.
+     * @return True if the object was placed, false if no valid cell remained.
      * @pre A snake has been created for the current round.
      */
-    bool spawnFood();
-
-    /**
-     * @brief Place a lethal cactus on a random free cell.
-     *
-     * @details Check the cells again after the food spawn. Exclude the snake and all occupied cells,
-     *          then register the cactus in the object list and occupancy array.
-     *
-     * @return True when a cactus was placed, false when no cell was available.
-     * @pre A snake has been created for the current round.
-     */
-    bool spawnObstacle();
+    bool spawnObject(bool isFood);
 
     /**
      * @brief Resolve a collision between the head and the item in its cell, if any.
@@ -159,6 +149,52 @@ private:
      */
     std::optional<Constants::Direction> handleInput();
 
+    /**
+     * @brief Render one frame for the current game state.
+     *
+     * @details Clear the window, draw the screen selected by flag and present it once.
+     * @pre The window is open and the textures are loaded.
+     * @author ChatGPT (original implementation)
+     */
+    void drawFrame() const;
+
+    /**
+     * @brief Draw the main menu.
+     *
+     * @details Scale the start image to the window and show the Enter prompt.
+     */
+    void drawMenu() const;
+
+    /**
+     * @brief Draw the board shared by the playing and game-over screens.
+     *
+     * @details Draw the tiles first, then the apples and cacti, and finally the snake.
+     * @pre A snake has been created for the current round.
+     */
+    void drawBoard() const;
+
+    /**
+     * @brief Draw the active round.
+     *
+     * @details Overlay the current score on the board in the upper-right corner.
+     */
+    void drawGame() const;
+
+    /**
+     * @brief Draw the final board after a loss.
+     *
+     * @details Show the restart prompt, final score and either the previous record or a new record message.
+     */
+    void drawGameOver() const;
+
+    /**
+     * @brief Draw the victory screen.
+     *
+     * @details Show the victory artwork, restart prompt and total including the pending win.
+     *          Restarting or closing the game records that win.
+     */
+    void drawVictory() const;
+
 public:
     /**
      * @brief Start in the menu with zero points.
@@ -184,6 +220,7 @@ public:
      *          interval down to the configured minimum. On exit, release textures before closing the
      *          window and record any pending end-screen result.
      *
+     * @see drawFrame()
      * @see checkForGameRestart()
      * @see saveData()
      */

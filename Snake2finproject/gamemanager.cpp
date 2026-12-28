@@ -86,7 +86,7 @@ std::optional<Constants::Direction> GameManager::handleInput() {
     }
     // The Z + O + V shortcut sets the score one point below victory.
     // Directional input takes priority because the checks above return immediately.
-    if (IsKeyDown(KEY_Z) && IsKeyDown(KEY_O) && IsKeyDown(KEY_V) && flag == 1) {
+    if (IsKeyDown(KEY_V) && IsKeyDown(KEY_A) && IsKeyDown(KEY_R) && flag == 1) {
         score = 66;
     }
 
@@ -146,7 +146,7 @@ void GameManager::resetObjects() {
     }
     allGameObjects.clear();
 
-    // A cleared cell can be selected by either spawn routine.
+    // A cleared cell can hold an apple or a cactus.
     for (int i = 0; i < Constants::GRID_COLS; ++i) {
         for (int j = 0; j < Constants::GRID_ROWS; ++j) {
             occupied[i][j] = false;
@@ -198,57 +198,36 @@ void GameManager::loadData() {
 
 /**
  * @par Implementation
- * GetRandomValue includes both endpoints. The empty check prevents an invalid upper bound when no free
- * cells remain.
+ * Rebuild the list for each placement so a cactus cannot take the apple's new cell.
+ * The snake also reserves the cell immediately ahead of its head.
  */
-bool GameManager::spawnFood() {
-    // occupied tracks stationary objects. The moving snake needs a separate test.
+bool GameManager::spawnObject(bool isFood) {
     std::vector<Math::Vec2<int>> freeCells;
-    for (int i = 0; i < Constants::GRID_ROWS; ++i) {
-        for (int j = 0; j < Constants::GRID_COLS; ++j) {
-            if (!occupied[i][j] && !snake->check4Snake(Math::Vec2<int>(i, j))) {
-                Math::Vec2<int> pos(i, j);
+    for (int x = 0; x < Constants::GRID_COLS; ++x) {
+        for (int y = 0; y < Constants::GRID_ROWS; ++y) {
+            Math::Vec2<int> pos(x, y);
+            if (!occupied[x][y] && !snake->check4Snake(pos)) {
                 freeCells.push_back(pos);
             }
         }
     }
 
-    if (!freeCells.empty()) {
-        Math::Vec2<int> pos = freeCells[GetRandomValue(0, freeCells.size() - 1)];
+    if (freeCells.empty()) {
+        return false;
+    }
+
+    // GetRandomValue includes both endpoints.
+    const int index = GetRandomValue(0, static_cast<int>(freeCells.size()) - 1);
+    const Math::Vec2<int> pos = freeCells[index];
+    if (isFood) {
         allGameObjects.push_back(new Food(pos, foodTexture, 1));
-        occupied[pos.getX()][pos.getY()] = true;
-        return true;
     }
     else {
-        return false;
-    }
-}
-
-/**
- * @par Implementation
- * Build a fresh candidate list after food placement so the cactus cannot take the apple's new cell.
- */
-bool GameManager::spawnObstacle() {
-    // Recheck the board because the apple may have just claimed a cell.
-    std::vector<Math::Vec2<int>> freeCells;
-    for (int i = 0; i < Constants::GRID_ROWS; ++i) {
-        for (int j = 0; j < Constants::GRID_COLS; ++j) {
-            if (!occupied[i][j] && !snake->check4Snake(Math::Vec2<int>(i, j))) {
-                Math::Vec2<int> pos(i, j);
-                freeCells.push_back(pos);
-            }
-        }
-    }
-
-    if (!freeCells.empty()) {
-        Math::Vec2<int> pos = freeCells[GetRandomValue(0, freeCells.size() - 1)];
         allGameObjects.push_back(new Obstacle(pos, cactusTexture));
-        occupied[pos.getX()][pos.getY()] = true;
-        return true;
     }
-    else {
-        return false;
-    }
+
+    occupied[pos.getX()][pos.getY()] = true;
+    return true;
 }
 
 /**
@@ -284,8 +263,7 @@ void GameManager::startSnake() {
 
 /**
  * @par Implementation
- * Stop after the first matching item because the spawn routines reserve a separate cell for every
- * object.
+ * Stop after the first match because spawnObject() reserves a separate cell for each item.
  */
 void GameManager::eat() {
     // At most one object occupies the head's cell. A failed pointer cast yields nullptr.
@@ -320,6 +298,91 @@ void GameManager::eat() {
 
 /**
  * @par Implementation
+ * Choose the screen after input and movement so a state change never draws two frames.
+ */
+void GameManager::drawFrame() const {
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+
+    switch (flag) {
+    case 0:
+        drawMenu();
+        break;
+    case 1:
+        drawGame();
+        break;
+    case 2:
+        drawGameOver();
+        break;
+    case 3:
+        drawVictory();
+        break;
+    }
+
+    EndDrawing();
+}
+
+void GameManager::drawMenu() const {
+    Rectangle source = { 0, 0, (float)texStart.width, (float)texStart.height };
+    Rectangle dest = { 0, 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
+    DrawTexturePro(texStart, source, dest, { 0, 0 }, 0.0f, WHITE);
+    DrawText("Press enter to play",
+        Constants::CELL_SIZE * 2,
+        Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+        Constants::CELL_SIZE, LIGHTGRAY);
+}
+
+void GameManager::drawBoard() const {
+    GameBoard::draw();
+    for (Entity* object : allGameObjects) {
+        object->draw();
+    }
+    snake->draw();
+}
+
+void GameManager::drawGame() const {
+    drawBoard();
+    DrawText(TextFormat("Aura: %d", score),
+        Constants::SCREEN_WIDTH - Constants::CELL_SIZE * 5,
+        Constants::CELL_SIZE / 2,
+        Constants::CELL_SIZE, LIGHTGRAY);
+}
+
+void GameManager::drawGameOver() const {
+    drawBoard();
+    DrawText("Press space to restart",
+        Constants::CELL_SIZE * 4,
+        Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+        Constants::CELL_SIZE / 2, LIGHTGRAY);
+
+    // Keep the three result lines one tile apart.
+    const int x = Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2;
+    const int y = Constants::SCREEN_HEIGHT / 2;
+    DrawText("Game over!", x, y, Constants::CELL_SIZE, LIGHTGRAY);
+    DrawText(TextFormat("Aura: %d", score), x, y + Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+
+    const char* record = score > highScore ? "New Highscore!" : TextFormat("Highscore: %d", highScore);
+    DrawText(record, x, y + 2 * Constants::CELL_SIZE, Constants::CELL_SIZE, LIGHTGRAY);
+}
+
+void GameManager::drawVictory() const {
+    Rectangle source = { 0, 0, (float)texWin.width, (float)texWin.height };
+    Rectangle dest = { 0, 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
+    DrawTexturePro(texWin, source, dest, { 0, 0 }, 0.0f, WHITE);
+
+    // The current win is recorded when the player restarts or closes the game.
+    DrawText(TextFormat("Wins: %d", wins + 1),
+        Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
+        Constants::SCREEN_HEIGHT - Constants::CELL_SIZE * 2,
+        Constants::CELL_SIZE, LIGHTGRAY);
+    DrawText("Press space to play again",
+        Constants::CELL_SIZE * 4,
+        Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
+        Constants::CELL_SIZE / 2, LIGHTGRAY);
+}
+
+/**
+ * @par Implementation
  * The state flag selects the screen. Movement and spawning each subtract their own interval, retaining
  * leftover time for the next frame.
  */
@@ -327,6 +390,11 @@ void GameManager::run() {
     InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, "Snake 2");
 
     SetTargetFPS(Constants::TARGET_FPS);
+
+    // A shortcut or terminal can start the game outside its resource folder.
+    if (!FileExists(Constants::START_SCREEN_T)) {
+        ChangeDirectory(GetApplicationDirectory());
+    }
 
     loadData();
     init();
@@ -336,46 +404,16 @@ void GameManager::run() {
 
     // Menu and end screens share the same window as the board.
     while (!WindowShouldClose()) {
-        if (flag == 0) {
-            checkForGameStart();
-            BeginDrawing();
-            ClearBackground(RAYWHITE);
-            Rectangle source = { 0, 0, (float)texStart.width, (float)texStart.height };
-            Rectangle dest = { 0, 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
-            DrawTexturePro(texStart, source, dest, { 0, 0 }, 0.0f, WHITE);
-            DrawText(TextFormat("Press enter to play"),
-                Constants::CELL_SIZE * 2,
-                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
-                Constants::CELL_SIZE, LIGHTGRAY);
-            EndDrawing();
-        }
-        if (flag == 3) {
+        // Record a finished round before choosing which screen to draw.
+        if (flag == 2 || flag == 3) {
             checkForGameRestart();
-            BeginDrawing();
-            ClearBackground(RAYWHITE);
-            Rectangle source = { 0, 0, (float)texWin.width, (float)texWin.height };
-            Rectangle dest = { 0, 0, (float)Constants::SCREEN_WIDTH, (float)Constants::SCREEN_HEIGHT };
-            DrawTexturePro(texWin, source, dest, { 0, 0 }, 0.0f, WHITE);
-            // The current win is recorded when the player restarts or closes the game.
-            DrawText(TextFormat("Wins: %d", wins + 1),
-                Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE*2,
-                Constants::CELL_SIZE, LIGHTGRAY);
-            DrawText(TextFormat("Press space to play again"),
-                Constants::CELL_SIZE * 4,
-                Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
-                Constants::CELL_SIZE/2, LIGHTGRAY);
-
-            EndDrawing();
         }
-
-        // A loss keeps the final board visible with the result drawn over it.
-        if (flag == 1 || flag == 2) {
-            if (!snake->getIsAlive()) {
-                flag = 2;
-                checkForGameRestart();
-            }
-
+        if (flag == 0) {
+            moveTimer = 0;
+            foodTimer = 0;
+            checkForGameStart();
+        }
+        if (flag == 1) {
             // Accumulate time independently so rendering speed does not set the movement rate.
             float deltaTime = GetFrameTime();
             moveTimer += deltaTime;
@@ -395,61 +433,22 @@ void GameManager::run() {
                 moveTimer -= moveDelay;
                 snake->move();
                 eat();
-                if (score >= Constants::WIN_POINTS) {
+                if (!snake->getIsAlive()) {
+                    flag = 2;
+                }
+                else if (score >= Constants::WIN_POINTS) {
                     flag = 3;
                 }
             }
 
-            if (foodTimer >= Constants::BASE_FOOD_DELAY && snake->getIsAlive()) {
+            if (foodTimer >= Constants::BASE_FOOD_DELAY && flag == 1) {
                 foodTimer -= Constants::BASE_FOOD_DELAY;
-                spawnFood();
-                spawnObstacle();
+                spawnObject(true);  // Apple
+                spawnObject(false); // Cactus
             }
-
-            // Paint the board, then the items, the snake and finally the score.
-            BeginDrawing();
-            ClearBackground(RAYWHITE);
-            GameBoard::draw();
-            for (Entity* object : allGameObjects) {
-                object->draw();
-            }
-            snake->draw();
-
-            if (flag == 2) {
-                DrawText(TextFormat("Press space to restart"),
-                    Constants::CELL_SIZE * 4,
-                    Constants::SCREEN_HEIGHT - Constants::CELL_SIZE,
-                    Constants::CELL_SIZE/2, LIGHTGRAY);
-                DrawText("Game over!",
-                    Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                    Constants::SCREEN_HEIGHT / 2,
-                    Constants::CELL_SIZE, LIGHTGRAY);
-                DrawText(TextFormat("Aura: %d", score),
-                    Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                    Constants::SCREEN_HEIGHT / 2 + Constants::CELL_SIZE,
-                    Constants::CELL_SIZE, LIGHTGRAY);
-                if (score > highScore) {
-                    DrawText("New Highscore!",
-                        Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                        Constants::SCREEN_HEIGHT / 2 + 2 * Constants::CELL_SIZE,
-                        Constants::CELL_SIZE, LIGHTGRAY);
-                }
-                else {
-                    DrawText(TextFormat("Highscore: %d", highScore),
-                        Constants::SCREEN_WIDTH / 2 - Constants::CELL_SIZE * 2,
-                        Constants::SCREEN_HEIGHT / 2 + 2 * Constants::CELL_SIZE,
-                        Constants::CELL_SIZE, LIGHTGRAY);
-                }
-            }
-            else {
-                DrawText(TextFormat("Aura: %d", score),
-                    Constants::SCREEN_WIDTH - Constants::CELL_SIZE * 5,
-                    Constants::CELL_SIZE / 2,
-                    Constants::CELL_SIZE, LIGHTGRAY);
-            }
-
-            EndDrawing();
         }
+
+        drawFrame();
     }
 
     end();

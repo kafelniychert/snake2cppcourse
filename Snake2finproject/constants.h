@@ -23,8 +23,8 @@ namespace Constants {
 
     // Rendering runs every frame. Movement and spawning use separate timers in seconds.
     constexpr int TARGET_FPS = 60; ///< Target number of frames per second.
-    constexpr float BASE_MOVE_DELAY = 0.5f; ///< Seconds per step at zero points.
-    constexpr float MIN_MOVE_DELAY = 0.2f; ///< Shortest interval between moves.
+    constexpr float BASE_MOVE_DELAY = 0.35f; ///< Seconds per step at zero points.
+    constexpr float MIN_MOVE_DELAY = 0.167f; ///< Shortest interval between moves.
     constexpr float BASE_FOOD_DELAY = 3.0f; ///< One attempt each for an apple and a cactus.
     constexpr int WIN_POINTS = 67;          ///< An apple that reaches this score wins the round.
 
