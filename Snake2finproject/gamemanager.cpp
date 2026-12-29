@@ -87,7 +87,7 @@ std::optional<Constants::Direction> GameManager::handleInput() {
     }
     // The Z + O + V shortcut sets the score one point below victory.
     // Directional input takes priority because the checks above return immediately.
-    if (IsKeyDown(KEY_V) && IsKeyDown(KEY_A) && IsKeyDown(KEY_R) && flag == 1) {
+    if (IsKeyDown(KEY_Z) && IsKeyDown(KEY_O) && IsKeyDown(KEY_V) && flag == 1) {
         score = 66;
     }
 
